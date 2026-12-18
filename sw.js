@@ -1,72 +1,47 @@
-const CACHE_NAME = "shooting-tracker-v2-pwa-20260908-1";
+const prefix = 'shooting-tracker-v2-pwa-';
+const cacheName = prefix + '2.1.0';
+const files = ['./index.html', './manifest.json', './apple-touch-icon-180.png', './icon-192.png', './icon-512.png'];
+const urls = new Set(files.map(path => new URL(path, self.registration.scope).href));
 
-const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icons/apple-touch-icon-180.png",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png"
-];
-
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
-  );
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll(files.map(path => new Request(new URL(path, self.registration.scope), {cache:'reload'})));
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
-  );
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith(prefix) && key !== cacheName)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener("fetch", event => {
-  const req = event.request;
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  url.search = '';
+  if (url.href === self.registration.scope) url.pathname += 'index.html';
+  if (!urls.has(url.href)) return;
 
-  if (req.method !== "GET") return;
-
-  const url = new URL(req.url);
-
-  // 只處理同來源資源，避免干擾外部請求
-  if (url.origin !== self.location.origin) return;
-
-  // 導航：先網路、失敗時回離線首頁
-  if (req.mode === "navigate") {
-    event.respondWith(
-      fetch(req)
-        .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
-          return res;
-        })
-        .catch(() => caches.match("./index.html"))
-    );
-    return;
-  }
-
-  // 靜態資源：Cache First，背景更新
-  event.respondWith(
-    caches.match(req).then(cached => {
-      const networkFetch = fetch(req)
-        .then(res => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
-  );
+  event.respondWith((async () => {
+    const cache = await caches.open(cacheName);
+    const cached = await cache.match(url.href);
+    if (cached && request.mode !== 'navigate') return cached;
+    try {
+      const response = await fetch(request);
+      if (response.ok && !response.redirected) {
+        await cache.put(url.href, response.clone()).catch(() => {});
+        return response;
+      }
+      return cached || response;
+    } catch (error) {
+      if (cached) return cached;
+      throw error;
+    }
+  })());
 });

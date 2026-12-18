@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0B1220" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11,10 +11,10 @@
   <meta name="format-detection" content="telephone=no" />
 
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png" />
-  <title>靶場數據追蹤 V2 Pro Max</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <title>靶場數據追蹤 V2.1</title>
 
   <style>
     :root{
@@ -368,6 +368,61 @@
       .hero-grid{margin-top:10px}
       .content{padding-bottom:88px}
     }
+
+    :root{--blue:#1265da;--shadow:0 5px 18px #132a4a08;--muted:#52647a}
+    button{cursor:pointer}
+    button:disabled{cursor:default}
+    button:focus-visible{outline:3px solid #4288fa;outline-offset:2px}
+    .topbar-row,.content{width:100%;max-width:720px;margin:auto}
+    .content{padding-bottom:calc(110px + var(--safe-bottom))}
+    .brand{padding-left:48px;position:relative}
+    .brand:before{content:"";position:absolute;inset:2px auto auto 0;width:37px;height:37px;border-radius:12px;
+      background:radial-gradient(circle,#fff 3px,transparent 3.5px 6px,#fff 6.5px 8px,transparent 8.5px 11px,#fff 11.5px 13px,transparent 13.5px),var(--blue)}
+    .failed{color:#b21b16}.failed .save-dot{background:#de3229}
+    .hero{background:linear-gradient(115deg,#0b192e,#143869);box-shadow:0 7px 18px #122e551a;border-radius:22px}
+    .hero:after{width:300px;height:300px;top:-102px;right:-56px;opacity:.13;
+      background:repeating-radial-gradient(circle,transparent 0 24px,#7ab9ff 25px 26px,transparent 27px 34px)}
+    .hero-top,.hero-grid,.progress-wrap{position:relative;z-index:1}
+    .hero-badge{background:#114435}
+    .hero-badge.warning{background:#493925;color:#ffcd80}
+    .hero-number strong{font-size:clamp(32px,9vw,52px);letter-spacing:-1px}
+    .hero-top{flex-wrap:wrap}
+    .hero-stat{min-width:0}.hero-stat .v,.stat-card .v,.counter .value{overflow-wrap:anywhere}
+    .hero-stat .k,.progress-caption{font-size:12px;color:#d0dced}
+    .hero-label{color:#d0dced}
+    .empty svg{color:var(--blue);margin-bottom:12px}
+    .empty-title{font-size:21px}.empty p{font-size:15px;margin:10px auto 22px}
+    .seg-btn{font-size:15px;height:42px}.seg-btn.active{color:var(--blue)}
+    .sheet{max-width:680px;margin:auto}
+    .quick-row{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+    .quick-btn:first-child{grid-column:1/-1;color:var(--blue);background:var(--blue-soft)}
+    .quick-btn,.counter-actions button,.mini-btn{min-height:41px;font-size:15px}
+    .mini-btn{width:43px;font-size:22px}
+    .setting-note,.reconcile small,.stat-card .k,.input-label,.counter .name{font-size:13px}
+    .setting-note{color:#53657b}
+    .action-main.good{background:#087944}.action-main.warn{background:#ffcb72;color:#673700}
+    .action-main{box-shadow:none}
+    .record-target{text-align:left}.record-target:hover{border-color:var(--blue)}
+    .toast{max-width:95%;white-space:normal;width:max-content}
+    .toast.show{pointer-events:auto}.toast button{min-height:38px}
+    .toast:not(.show){visibility:hidden}
+    @media(max-width:400px){
+      .topbar{padding-inline:10px}.topbar-row,.top-actions{gap:5px}
+      .brand{padding-left:0}.brand:before{display:none}
+      .brand-title{font-size:17px}.input-card,.counter{padding:6px}
+      .hero-stat{padding:7px}.hero-stat .k{font-size:11px}
+      .content{padding-inline:10px}.action-grid{grid-template-columns:46px 1fr 46px;gap:6px}
+      .anomaly-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    @media(min-width:940px){
+      .topbar-row,.content{max-width:1090px}
+      .content{display:grid;grid-template-columns:40% 1fr;gap:18px 28px;align-content:start;padding-top:32px}
+      .hero{grid-row:1/3;align-self:start;position:sticky;top:0;padding:25px}
+      .hero-grid{margin:26px 0}.segmented{margin:0}
+      .content>section:not(.hero){grid-column:2;min-width:0}
+      .action-grid{max-width:594px;margin-right:calc((100% - min(1062px,100%)) / 2)}
+    }
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
 </head>
 
@@ -377,7 +432,7 @@
     <div class="topbar-row">
       <div class="brand">
         <div class="brand-title">靶場數據追蹤</div>
-        <div class="brand-sub">V2.0 Pro Max・智慧勤務版</div>
+        <div class="brand-sub">V2.1 ・ 本機紀錄</div>
       </div>
       <div class="top-actions">
         <div class="save-pill"><span class="save-dot"></span><span id="saveText">已儲存</span></div>
@@ -403,7 +458,7 @@
         </div>
         <div class="hero-stat">
           <div class="v mono" id="heroWaves">0</div>
-          <div class="k">完整波次</div>
+          <div class="k">剩餘完整波次</div>
         </div>
         <div class="hero-stat">
           <div class="v mono" id="heroAnomaly">0</div>
@@ -442,27 +497,27 @@
 
 <!-- Settings Sheet -->
 <div class="sheet-backdrop" id="sheetBackdrop"></div>
-<section class="sheet" id="settingsSheet" aria-modal="true" role="dialog">
+<section inert aria-label="基礎設定" class="sheet" id="settingsSheet" aria-modal="true" role="dialog">
   <div class="grabber"></div>
   <div class="sheet-head">
     <div class="sheet-title">基礎設定</div>
-    <button class="sheet-close" id="closeSettings">×</button>
+    <button class="sheet-close" aria-label="關閉設定" id="closeSettings">×</button>
   </div>
 
   <div class="setting-card">
     <div class="setting-label">總領取發數</div>
-    <input class="setting-input mono" type="number" inputmode="numeric" min="0" id="globalReceivedInput" placeholder="0">
+    <input class="setting-input mono" type="text" inputmode="numeric" min="0" aria-label="總領取發數" id="globalReceivedInput" placeholder="0">
     <div class="setting-note">這是整場勤務可使用的總彈藥基準。</div>
   </div>
 
   <div class="setting-card">
     <div class="setting-label">靶位數量</div>
     <div class="stepper">
-      <button id="targetMinus">−</button>
-      <input class="setting-input mono" type="number" id="targetCountInput" readonly>
-      <button id="targetPlus">＋</button>
+      <button aria-label="減少靶位" id="targetMinus">−</button>
+      <input class="setting-input mono" type="number" aria-label="靶位數量" id="targetCountInput" readonly>
+      <button aria-label="增加靶位" id="targetPlus">＋</button>
     </div>
-    <div class="setting-note">建議現場只保留實際使用靶位，操作會更快。</div>
+    <div class="setting-note">靶位與預設發數只套用至新波次。既有紀錄會保留。</div>
   </div>
 
   <div class="setting-card">
@@ -485,7 +540,7 @@
 </section>
 
 <!-- Alert -->
-<div class="alert-wrap" id="alertWrap">
+<div inert role="alertdialog" aria-modal="true" aria-labelledby="alertTitle" aria-describedby="alertMsg" class="alert-wrap" id="alertWrap">
   <div class="alert-bg"></div>
   <div class="alert-card">
     <div class="alert-title" id="alertTitle">確認</div>
@@ -497,7 +552,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" role="status" id="toast"></div>
 
 <script>
 (() => {
@@ -525,6 +580,9 @@
   let state = structuredCloneSafe(defaultState);
   let lastDeleted = null;
   let saveTimer = null;
+  let stored = null;
+  let locked = false;
+  let dirty = false;
   let alertConfirm = null;
 
   const els = {
@@ -581,7 +639,7 @@
 
   function makeTarget(i){
     return {
-      sent: num(state.expectedShots[i]),
+      sent: state.expectedShots[i], expected: state.expectedShots[i],
       recv: 0,
       unfired: 0,
       misfires: 0,
@@ -589,93 +647,108 @@
     };
   }
 
-  function migrateOld(old){
-    const migrated = structuredCloneSafe(defaultState);
-    migrated.globalReceived = num(old.globalReceived);
-    migrated.targetCount = clamp(num(old.targetCount) || 2, 1, MAX_TARGETS);
-    migrated.expectedShots = Array.from({length:migrated.targetCount}, (_,i) =>
-      num(old.expectedShots?.[i] ?? 5)
-    );
+  const fields = ["sent","recv","unfired","misfires","deformed"];
+  function validate(condition){
+    if(!condition) throw new Error("格式錯誤");
+  }
 
-    migrated.waves = Array.isArray(old.waves) ? old.waves.map((w, idx) => ({
-      id: num(w.id) || idx + 1,
-      createdAt: Date.now(),
-      targets: Array.from({length:migrated.targetCount}, (_,i) => {
-        const t = w.targets?.[i] || {};
-        return {
-          sent: num(t.sent),
-          recv: num(t.recv),
-          unfired: num(t.unfired),
-          misfires: num(t.misfires),
-          deformed: num(t.deformed)
-        };
-      })
-    })) : [];
+  function count(value){
+    validate(typeof value === "number" || (typeof value === "string" && /^\d+$/.test(value)));
+    const n = Number(value);
+    validate(Number.isSafeInteger(n) && n >= 0 && n <= 999999999);
+    return n;
+  }
 
-    migrated.activeWaveIndex = Math.max(0, migrated.waves.length - 1);
-    migrated.activeTargetIndex = 0;
-    return migrated;
+  function readState(data){
+    validate(data && [undefined,1,2].includes(data.version) && Array.isArray(data.waves));
+    const legacy = data.version !== 2;
+    const targetCount = count(data.targetCount);
+    validate(targetCount >= 1 && targetCount <= MAX_TARGETS);
+    validate(Array.isArray(data.expectedShots) && data.expectedShots.length === targetCount);
+    const expectedShots = data.expectedShots.map(count);
+    const ids = new Set();
+    const waves = data.waves.map((w,i) => {
+      validate(Array.isArray(w.targets) && w.targets.length >= 1 && w.targets.length <= MAX_TARGETS);
+      const id = count(legacy ? w.id || i+1 : w.id);
+      validate(id > 0 && !ids.has(id));
+      ids.add(id);
+      const targets = w.targets.map((t,j) => {
+        const target = {};
+        for(const key of fields){
+          target[key] = count(legacy && !["sent","recv"].includes(key) ? t[key] ?? 0 : t[key]);
+        }
+        target.expected = count(t.expected ?? expectedShots[j] ?? target.sent);
+        target.skipped = t.skipped === true && fields.every(k => target[k] === 0);
+        return target;
+      });
+      return {id, createdAt:Number.isSafeInteger(w.createdAt) ? w.createdAt : 0, targets};
+    });
+    const activeWaveIndex = clamp(num(data.activeWaveIndex ?? waves.length-1),0,Math.max(0,waves.length-1));
+    const activeTargetIndex = clamp(num(data.activeTargetIndex),0,(waves[activeWaveIndex]?.targets.length || 1)-1);
+    const view = ["operate","records","stats"].includes(data.view) ? data.view : "operate";
+    return {version:2,globalReceived:count(data.globalReceived),targetCount,expectedShots,
+      waves,activeWaveIndex,activeTargetIndex,view,updatedAt:Date.now()};
+  }
+
+  function saveStatus(message, failed=false){
+    els.saveText.textContent = message;
+    els.saveText.parentElement.classList.toggle("failed",failed);
   }
 
   function loadState(){
-    try{
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if(raw){
-        const parsed = JSON.parse(raw);
-        state = {...structuredCloneSafe(defaultState), ...parsed};
-      }else{
-        const oldRaw = localStorage.getItem(OLD_STORAGE_KEY);
-        if(oldRaw){
-          state = migrateOld(JSON.parse(oldRaw));
-          saveNow();
-          showToast("已自動帶入舊版資料");
-        }
-      }
-    }catch(err){
-      console.error(err);
-      state = structuredCloneSafe(defaultState);
+    try {
+      stored = localStorage.getItem(STORAGE_KEY);
+      const raw = stored ?? localStorage.getItem(OLD_STORAGE_KEY);
+      if(raw !== null) state = readState(JSON.parse(raw));
+      if(stored === null && raw !== null) scheduleSave();
+    } catch {
+      locked = true;
+      saveStatus("未儲存",true);
+      alert("無法讀取本機紀錄，原資料已保留。本次變更僅暫存，請匯出 JSON 備份。");
     }
-
-    normalizeState();
-  }
-
-  function normalizeState(){
-    state.targetCount = clamp(num(state.targetCount) || 1, 1, MAX_TARGETS);
-    state.expectedShots = Array.from({length:state.targetCount}, (_,i) =>
-      num(state.expectedShots?.[i] ?? 5)
-    );
-    state.waves = Array.isArray(state.waves) ? state.waves : [];
-
-    state.waves.forEach((w, wi) => {
-      w.id = num(w.id) || wi + 1;
-      w.createdAt = w.createdAt || Date.now();
-      w.targets = Array.from({length:state.targetCount}, (_,i) => {
-        const t = w.targets?.[i] || {};
-        return {
-          sent: num(t.sent),
-          recv: num(t.recv),
-          unfired: num(t.unfired),
-          misfires: num(t.misfires),
-          deformed: num(t.deformed)
-        };
-      });
-    });
-
-    state.activeWaveIndex = clamp(num(state.activeWaveIndex), 0, Math.max(0,state.waves.length-1));
-    state.activeTargetIndex = clamp(num(state.activeTargetIndex), 0, Math.max(0,state.targetCount-1));
-    if(!["operate","records","stats"].includes(state.view)) state.view = "operate";
   }
 
   function saveNow(){
-    state.updatedAt = Date.now();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    els.saveText.textContent = "已儲存";
+    clearTimeout(saveTimer);
+    if(!dirty) return;
+    try {
+      if(locked || localStorage.getItem(STORAGE_KEY) !== stored) {
+        locked = true;
+        saveStatus("未儲存",true);
+        showToast("為保護原資料，請匯出備份後重新載入");
+        return;
+      }
+      state.updatedAt = Date.now();
+      const raw = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY,raw);
+      stored = raw;
+      dirty = false;
+      saveStatus("已儲存");
+    } catch {
+      saveStatus("未儲存",true);
+      showToast("本機儲存失敗，請匯出 JSON 備份");
+    }
   }
 
   function scheduleSave(){
-    els.saveText.textContent = "儲存中…";
+    dirty = true;
+    if(!locked) saveStatus("儲存中…");
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, 250);
+  }
+
+  function commit(){
+    dirty = true;
+    saveNow();
+    renderAll();
+  }
+
+  function isEmpty(t){
+    return fields.every(key => t[key] === 0);
+  }
+
+  function pending(t){
+    return getTargetDiff(t) !== 0 || (isEmpty(t) && !t.skipped);
   }
 
   function getTargetDiff(t){
@@ -696,7 +769,7 @@
       s.deformed += num(t.deformed);
 
       const d = getTargetDiff(t);
-      if(d !== 0){
+      if(pending(t)){
         s.mismatch += Math.abs(d);
         s.mismatchTargets += 1;
       }
@@ -715,6 +788,7 @@
   }
 
   function getGlobalStatus(stats){
+    if(!state.globalReceived) return {type:"warning",text:"尚未設定領取數"};
     if(stats.remaining < 0) return {type:"danger", text:"● 剩餘為負"};
     if(stats.mismatchTargets > 0) return {type:"warning", text:`● ${stats.mismatchTargets} 靶待核對`};
     return {type:"ok", text:"● 帳目正常"};
@@ -749,11 +823,12 @@
 
   function targetStatus(t){
     const d = getTargetDiff(t);
-    if(num(t.sent) === 0 && num(t.recv) === 0 && num(t.unfired) === 0 && num(t.misfires) === 0 && num(t.deformed) === 0){
+    if(t.skipped) return {cls:"",text:"未使用",message:"本靶未使用，輸入數量即可恢復登記。"};
+    if(isEmpty(t)){
       return {cls:"warn", text:"尚未輸入", message:"請先確認送出數，再輸入回收數。"};
     }
     if(d === 0){
-      return {cls:"", text:"✓ 數量相符", message:"送出、回收與異常彈藥已完成核對。"};
+      return {cls:"", text:"數量相符", message:"送出、回收與異常彈藥已完成核對。"};
     }
     if(d > 0){
       return {cls:"warn", text:`差 ${d} 發`, message:`還有 ${d} 發尚未歸類，請確認未擊發、不發彈或變形彈。`};
@@ -767,10 +842,13 @@
     if(!w){
       els.operateView.innerHTML = `
         <div class="card empty">
-          <div class="empty-emoji">🎯</div>
-          <div class="empty-title">準備開始第一波</div>
-          <p>先到右上角設定總領取發數與靶位。完成後按下方「新增第一波」。</p>
-          <button class="primary-btn" data-open-settings>開啟設定</button>
+          <svg aria-hidden="true" width="68" height="68" viewBox="0 0 68 68" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="34" cy="34" r="27" opacity=".25"/><circle cx="34" cy="34" r="17"/>
+            <path d="M34 1v12m0 42v12M1 34h12m42 0h12"/><circle cx="34" cy="34" r="5" fill="currentColor"/>
+          </svg>
+          <div class="empty-title">${state.globalReceived ? "準備開始第一波" : "設定本次靶場紀錄"}</div>
+          <p>${state.globalReceived ? `共 ${state.targetCount} 個靶位，每波預設送出 ${state.expectedShots.reduce((a,b)=>a+b,0)} 發。按下方「新增第一波」開始登記。` : "先輸入總領取發數，再確認靶位數量與每靶預設發數。"}</p>
+          <button class="${state.globalReceived ? "secondary-btn" : "primary-btn"}" data-open-settings>${state.globalReceived ? "調整設定" : "開始設定"}</button>
         </div>`;
       bindOperateEvents();
       return;
@@ -783,10 +861,10 @@
 
     els.operateView.innerHTML = `
       <div class="wave-strip">
-        <div class="wave-title"><strong>第 ${w.id} 波</strong>　靶位 ${state.activeTargetIndex+1} / ${state.targetCount}</div>
+        <div class="wave-title"><strong>第 ${w.id} 波</strong>　靶位 ${state.activeTargetIndex+1} / ${w.targets.length}</div>
         <div class="mini-nav">
-          <button class="mini-btn" data-prev-wave ${state.activeWaveIndex===0 ? "disabled":""}>‹</button>
-          <button class="mini-btn" data-next-wave ${state.activeWaveIndex===state.waves.length-1 ? "disabled":""}>›</button>
+          <button class="mini-btn" aria-label="上一波" data-prev-wave ${state.activeWaveIndex===0 ? "disabled":""}>‹</button>
+          <button class="mini-btn" aria-label="下一波" data-next-wave ${state.activeWaveIndex===state.waves.length-1 ? "disabled":""}>›</button>
         </div>
       </div>
 
@@ -802,9 +880,9 @@
         <div class="pair-grid">
           <div class="input-card">
             <div class="input-label">送出</div>
-            <input class="big-input mono" id="sentInput" type="number" inputmode="numeric" min="0" value="${num(t.sent)}">
+            <input class="big-input mono" aria-label="送出" id="sentInput" type="text" inputmode="numeric" min="0" value="${num(t.sent)}">
             <div class="quick-row">
-              <button class="quick-btn" data-set-sent="${num(state.expectedShots[state.activeTargetIndex])}">預設 ${num(state.expectedShots[state.activeTargetIndex])}</button>
+              <button class="quick-btn" data-set-sent="${t.expected}">預設 ${t.expected}</button>
               <button class="quick-btn" data-adjust="sent:-1">−1</button>
               <button class="quick-btn" data-adjust="sent:1">+1</button>
             </div>
@@ -812,7 +890,7 @@
 
           <div class="input-card">
             <div class="input-label">回收彈殼</div>
-            <input class="big-input recv mono" id="recvInput" type="number" inputmode="numeric" min="0" value="${num(t.recv)}">
+            <input class="big-input recv mono" aria-label="回收彈殼" id="recvInput" type="text" inputmode="numeric" min="0" value="${num(t.recv)}">
             <div class="quick-row">
               <button class="quick-btn" data-copy-sent>同送出</button>
               <button class="quick-btn" data-adjust="recv:-1">−1</button>
@@ -851,8 +929,8 @@
         <div class="name">${label}</div>
         <div class="value mono">${value}</div>
         <div class="counter-actions">
-          <button data-counter="${field}:-1">−</button>
-          <button data-counter="${field}:1">＋</button>
+          <button aria-label="減少${label}" data-counter="${field}:-1">−</button>
+          <button aria-label="增加${label}" data-counter="${field}:1">＋</button>
         </div>
       </div>`;
   }
@@ -863,10 +941,11 @@
 
     if(state.globalReceived <= 0) return "尚未設定總領取發數，右上角 ⚙︎ 設定後才能正確計算剩餘彈藥。";
     if(s.remaining < 0) return "總送出已超過目前可用彈藥，請立即核對總領取發數或本波送出數。";
+    if(isEmpty(t)) return t.skipped ? "本靶已標記未使用。" : "請輸入送出數，或按下方按鈕標記本靶未使用。";
     if(d < 0) return "登記數大於送出數，優先檢查回收彈殼與異常彈藥是否重複輸入。";
     if(d > 0) return `目前還差 ${d} 發。若確定沒有異常彈藥，請重新檢查回收彈殼數。`;
     if(s.fullWaves === 0 && s.remaining > 0) return `目前剩 ${s.remaining} 發，不足下一個完整波次。`;
-    return "本靶數量已相符，可以直接前往下一靶。";
+    return "本靶數量已相符。可至「紀錄」查看各靶明細。";
   }
 
   function bindOperateEvents(){
@@ -885,10 +964,9 @@
     const sent = $("#sentInput", els.operateView);
     const recv = $("#recvInput", els.operateView);
 
-    sent?.addEventListener("input", e => updateField("sent", e.target.value, false));
-    recv?.addEventListener("input", e => updateField("recv", e.target.value, false));
-    sent?.addEventListener("change", () => renderAll());
-    recv?.addEventListener("change", () => renderAll());
+    for(const [field,input] of Object.entries({sent,recv})){
+      input?.addEventListener("input", () => updateField(field,input.value,false));
+    }
 
     $$("[data-adjust]", els.operateView).forEach(btn => btn.addEventListener("click", () => {
       const [field,delta] = btn.dataset.adjust.split(":");
@@ -914,21 +992,28 @@
   function updateField(field, value, rerender=true){
     const t = currentTarget();
     if(!t) return;
-    t[field] = num(value);
+    t[field] = Math.min(999999999,num(value));
+    t.skipped = false;
     scheduleSave();
-    if(rerender) renderAll();
-    else {
-      renderHero();
-      renderBottomAction();
-    }
+    if(rerender) return renderAll();
+    renderHero();
+    renderBottomAction();
+    const st = targetStatus(t);
+    const status = $(".target-status");
+    status.className = "target-status " + st.cls;
+    status.textContent = st.text;
+    const box = $(".reconcile");
+    box.className = "reconcile " + st.cls;
+    box.firstElementChild.textContent = st.cls ? "!" : "✓";
+    box.lastElementChild.firstChild.textContent = st.text;
+    $("small",box).textContent = st.message;
+    $(".anomaly").hidden = getTargetDiff(t) === 0 && !t.unfired && !t.misfires && !t.deformed;
+    $(".anomaly-title").textContent = getTargetDiff(t) ? "請核對差異項目" : "異常彈藥紀錄";
+    $(".hint-card").lastChild.textContent = getSmartHint(t);
   }
 
-  function adjustField(field, delta){
-    const t = currentTarget();
-    if(!t) return;
-    t[field] = Math.max(0, num(t[field]) + delta);
-    scheduleSave();
-    renderAll();
+  function adjustField(field,delta){
+    updateField(field,currentTarget()[field]+delta);
   }
 
   function renderRecords(){
@@ -940,7 +1025,7 @@
     els.recordsView.innerHTML = `
       <div class="record-list">
         ${state.waves.map((w,wi) => {
-          const badTargets = w.targets.filter(t => getTargetDiff(t)!==0).length;
+          const badTargets = w.targets.filter(pending).length;
           return `
             <div class="card record-card">
               <div class="record-head">
@@ -952,16 +1037,16 @@
               </div>
               <div class="record-targets">
                 ${w.targets.map((t,ti) => `
-                  <div class="record-target" data-open-target="${wi}:${ti}">
+                  <button class="record-target" data-open-target="${wi}:${ti}">
                     <div class="record-target-top">
                       <span>靶位 ${ti+1}</span>
-                      <span>${getTargetDiff(t)===0 ? "✓":"⚠"}</span>
+                      <span>${t.skipped ? "未使用" : pending(t) ? "待核對" : "✓"}</span>
                     </div>
                     <div class="record-target-values mono">
                       送 ${num(t.sent)} ・ 收 ${num(t.recv)}<br>
                       未 ${num(t.unfired)} ・ 壞 ${num(t.misfires)} ・ 變 ${num(t.deformed)}
                     </div>
-                  </div>
+                  </button>
                 `).join("")}
               </div>
               <div class="record-actions">
@@ -997,7 +1082,7 @@
         <div class="card stat-card wide">
           <div class="summary-row"><div class="k">實際消耗</div><div class="v mono">${s.consumed}</div></div>
           <div class="summary-row"><div class="k">剩餘彈藥</div><div class="v mono">${s.remaining}</div></div>
-          <div class="summary-row"><div class="k">剩餘完整波次</div><div class="v mono">${s.fullWaves}${s.waveRemainder ? ` + ${s.waveRemainder} 發` : ""}</div></div>
+          <div class="summary-row"><div class="k">剩餘剩餘完整波次</div><div class="v mono">${s.fullWaves}${s.waveRemainder ? ` + ${s.waveRemainder} 發` : ""}</div></div>
           <div class="summary-row"><div class="k">目前波次總數</div><div class="v mono">${state.waves.length}</div></div>
         </div>
       </div>
@@ -1017,12 +1102,12 @@
 
   function renderBottomAction(){
     const show = state.view === "operate";
-    els.bottomAction.style.display = show ? "block" : "none";
+    els.bottomAction.style.display = show && (state.waves.length || state.globalReceived) ? "block" : "none";
     if(!show) return;
 
     const hasWave = state.waves.length > 0;
     els.prevTargetBtn.disabled = !hasWave || (state.activeWaveIndex===0 && state.activeTargetIndex===0);
-    els.nextTargetBtn.disabled = !hasWave || (state.activeWaveIndex===state.waves.length-1 && state.activeTargetIndex===state.targetCount-1);
+    els.nextTargetBtn.disabled = !hasWave || (state.activeWaveIndex===state.waves.length-1 && state.activeTargetIndex===currentWave().targets.length-1);
 
     if(!hasWave){
       els.mainActionBtn.className = "action-main";
@@ -1033,13 +1118,19 @@
     const t = currentTarget();
     const diff = getTargetDiff(t);
 
-    if(diff === 0){
-      els.mainActionBtn.className = "action-main good";
-      const isLastTarget = state.activeTargetIndex === state.targetCount - 1;
-      els.mainActionBtn.textContent = isLastTarget ? "✓ 完成本波・新增下一波" : "✓ 完成本靶・下一靶";
+    const btn = els.mainActionBtn;
+    btn.className = "action-main";
+    if(isEmpty(t) && !t.skipped){
+      btn.textContent = "標記本靶未使用";
+    }else if(diff !== 0){
+      btn.classList.add("warn");
+      btn.textContent = diff > 0 ? `還差 ${diff} 發・核對回收數` : `多 ${-diff} 發・檢查登記`;
     }else{
-      els.mainActionBtn.className = "action-main warn";
-      els.mainActionBtn.textContent = diff > 0 ? `⚠ 還差 ${diff} 發` : `⚠ 多 ${Math.abs(diff)} 發`;
+      const wave = currentWave();
+      const last = state.activeTargetIndex === wave.targets.length-1;
+      btn.classList.add("good");
+      btn.textContent = !last ? "下一靶 →" : wave.targets.some(pending) ? "前往待核對靶位" :
+        state.activeWaveIndex < state.waves.length-1 ? "前往下一波 →" : "＋ 新增下一波";
     }
   }
 
@@ -1048,7 +1139,10 @@
     els.recordsView.hidden = state.view !== "records";
     els.statsView.hidden = state.view !== "stats";
 
-    $$(".seg-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.view === state.view));
+    $$(".seg-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.view === state.view);
+      btn.setAttribute("aria-pressed",String(btn.dataset.view === state.view));
+    });
 
     if(state.view === "operate") renderOperate();
     if(state.view === "records") renderRecords();
@@ -1056,11 +1150,9 @@
   }
 
   function renderAll(){
-    normalizeState();
     renderHero();
     renderViews();
     renderBottomAction();
-    renderSettingsFields();
   }
 
   function setView(view){
@@ -1091,7 +1183,8 @@
   }
 
   function createWave(){
-    const id = state.waves.length ? Math.max(...state.waves.map(w=>num(w.id))) + 1 : 1;
+    const id = state.waves.length ? state.waves.reduce((max,w)=>Math.max(max,w.id),0) + 1 : 1;
+    if(id > 999999999) return showToast("波次編號已達上限");
     state.waves.push({
       id,
       createdAt:Date.now(),
@@ -1100,8 +1193,8 @@
     state.activeWaveIndex = state.waves.length - 1;
     state.activeTargetIndex = 0;
     state.view = "operate";
-    saveNow();
-    renderAll();
+    lastDeleted = null;
+    commit();
     requestAnimationFrame(() => $("#recvInput", els.operateView)?.focus());
     showToast(`已新增第 ${id} 波`);
   }
@@ -1111,11 +1204,11 @@
     let wi = state.activeWaveIndex;
     let ti = state.activeTargetIndex + dir;
 
-    if(ti >= state.targetCount){
+    if(ti >= currentWave().targets.length){
       if(wi < state.waves.length - 1){ wi++; ti = 0; }
-      else ti = state.targetCount - 1;
+      else ti = state.waves[wi].targets.length - 1;
     }else if(ti < 0){
-      if(wi > 0){ wi--; ti = state.targetCount - 1; }
+      if(wi > 0){ wi--; ti = state.waves[wi].targets.length - 1; }
       else ti = 0;
     }
 
@@ -1132,23 +1225,28 @@
     }
 
     const t = currentTarget();
-    const diff = getTargetDiff(t);
-
-    if(diff !== 0){
-      if(diff > 0) showToast(`還有 ${diff} 發尚未核對`);
-      else showToast(`目前多登記 ${Math.abs(diff)} 發`);
+    if(isEmpty(t) && !t.skipped){
+      t.skipped = true;
+      commit();
       return;
     }
-
-    if(state.activeTargetIndex < state.targetCount - 1){
-      state.activeTargetIndex += 1;
+    if(pending(t)){
+      $("#recvInput").focus();
+      $("#recvInput").select();
+      return;
+    }
+    const targets = currentWave().targets;
+    if(state.activeTargetIndex < targets.length-1) return moveTarget(1);
+    const missing = targets.findIndex(pending);
+    if(missing >= 0){
+      state.activeTargetIndex = missing;
       scheduleSave();
       renderAll();
-      requestAnimationFrame(() => $("#recvInput", els.operateView)?.focus());
-      return;
+    }else if(state.activeWaveIndex < state.waves.length-1){
+      moveTarget(1);
+    }else{
+      addWave();
     }
-
-    addWave();
   }
 
   function deleteWave(index){
@@ -1158,30 +1256,31 @@
     openAlert("刪除波次", `確定刪除第 ${w.id} 波？刪除後可立即復原一次。`, () => {
       lastDeleted = {wave:structuredCloneSafe(w), index};
       state.waves.splice(index,1);
+      if(index < state.activeWaveIndex) state.activeWaveIndex--;
       state.activeWaveIndex = clamp(state.activeWaveIndex,0,Math.max(0,state.waves.length-1));
       state.activeTargetIndex = 0;
-      saveNow();
-      renderAll();
+      commit();
       showToast("已刪除波次", "復原", undoDelete, 5000);
     });
   }
 
   function undoDelete(){
     if(!lastDeleted) return;
+    if(state.waves.length && lastDeleted.index <= state.activeWaveIndex) state.activeWaveIndex++;
     state.waves.splice(lastDeleted.index,0,lastDeleted.wave);
     lastDeleted = null;
-    saveNow();
-    renderAll();
+    commit();
     showToast("已復原");
   }
 
   function renderSettingsFields(){
     els.globalReceivedInput.value = state.globalReceived || "";
+    els.globalReceivedInput.dataset.valid = els.globalReceivedInput.value;
     els.targetCountInput.value = state.targetCount;
     els.expectedGrid.innerHTML = state.expectedShots.map((v,i) => `
       <div class="expected-item">
-        <label>靶 ${i+1}</label>
-        <input class="setting-input mono" data-expected="${i}" type="number" inputmode="numeric" min="0" value="${num(v)}">
+        <label for="expected-${i}">靶 ${i+1}</label>
+        <input class="setting-input mono" id="expected-${i}" data-expected="${i}" type="text" inputmode="numeric" min="0" value="${num(v)}">
       </div>`).join("");
 
     $$("[data-expected]", els.expectedGrid).forEach(inp => inp.addEventListener("input", () => {
@@ -1195,11 +1294,18 @@
   function openSettings(){
     renderSettingsFields();
     els.sheetBackdrop.classList.add("open");
+    els.settingsSheet.scrollTop = 0;
+    els.closeSettings.focus({preventScroll:true});
+    $(".app").inert = true;
+    els.settingsSheet.inert = false;
     els.settingsSheet.classList.add("open");
   }
 
   function closeSettings(){
     els.sheetBackdrop.classList.remove("open");
+    $(".app").inert = false;
+    els.settingsSheet.inert = true;
+    els.settingsBtn.focus();
     els.settingsSheet.classList.remove("open");
     renderAll();
   }
@@ -1208,40 +1314,12 @@
     const next = clamp(state.targetCount + delta, 1, MAX_TARGETS);
     if(next === state.targetCount) return;
 
-    if(next < state.targetCount){
-      const removedIndexes = Array.from({length:state.targetCount-next}, (_,k)=>next+k);
-      const hasData = state.waves.some(w => removedIndexes.some(i => {
-        const t = w.targets[i];
-        if(!t) return false;
-        return [t.sent,t.recv,t.unfired,t.misfires,t.deformed].some(v=>num(v)>0);
-      }));
-
-      if(hasData){
-        openAlert("縮減靶位會刪除資料", `從 ${state.targetCount} 個靶位改成 ${next} 個，後面的靶位紀錄會被刪除。確定繼續嗎？`, () => applyTargetCount(next));
-        return;
-      }
-    }
-
-    applyTargetCount(next);
-  }
-
-  function applyTargetCount(next){
-    const old = state.targetCount;
+    if(next > state.targetCount) state.expectedShots.push(5);
+    else state.expectedShots.pop();
     state.targetCount = next;
-
-    if(next > old){
-      for(let i=old;i<next;i++) state.expectedShots[i] = 5;
-      state.waves.forEach(w => {
-        for(let i=old;i<next;i++) w.targets.push(makeTarget(i));
-      });
-    }else{
-      state.expectedShots.length = next;
-      state.waves.forEach(w => w.targets.length = next);
-      state.activeTargetIndex = clamp(state.activeTargetIndex,0,next-1);
-    }
-
-    saveNow();
-    renderAll();
+    renderSettingsFields();
+    renderHero();
+    scheduleSave();
   }
 
   function resetAll(){
@@ -1249,8 +1327,8 @@
       state.waves = [];
       state.activeWaveIndex = 0;
       state.activeTargetIndex = 0;
-      saveNow();
-      renderAll();
+      lastDeleted = null;
+      commit();
       closeSettings();
       showToast("全部波次已清空");
     });
@@ -1281,9 +1359,9 @@
   }
 
   function exportCSV(){
-    const rows = [["波次","靶位","送出","回收彈殼","未擊發","不發彈","變形彈","差異"]];
+    const rows = [["波次","靶位","送出","回收彈殼","未擊發","不發彈","變形彈","差異","狀態"]];
     state.waves.forEach(w => w.targets.forEach((t,ti) => {
-      rows.push([w.id,ti+1,num(t.sent),num(t.recv),num(t.unfired),num(t.misfires),num(t.deformed),getTargetDiff(t)]);
+      rows.push([w.id,ti+1,num(t.sent),num(t.recv),num(t.unfired),num(t.misfires),num(t.deformed),getTargetDiff(t),targetStatus(t).text]);
     }));
     const csv = "\ufeff" + rows.map(r => r.map(v => `"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");
     downloadBlob(`shooting_tracker_${dateStamp()}.csv`, csv, "text/csv;charset=utf-8");
@@ -1293,15 +1371,14 @@
   async function importJSON(file){
     try{
       const text = await file.text();
-      const parsed = JSON.parse(text);
-      const incoming = parsed.version === 2 ? parsed : migrateOld(parsed);
-      openAlert("匯入備份", "匯入會覆蓋目前資料。確定要繼續嗎？", () => {
-        state = {...structuredCloneSafe(defaultState), ...incoming};
-        normalizeState();
-        saveNow();
-        renderAll();
+      const incoming = readState(JSON.parse(text));
+      openAlert("匯入備份", `備份含 ${incoming.waves.length} 波，領取 ${incoming.globalReceived} 發。確定覆蓋目前資料？`, () => {
+        state = incoming;
+        lastDeleted = null;
+        locked = false;
         closeSettings();
-        showToast("備份已匯入");
+        commit();
+        if(!dirty) showToast("備份已匯入");
       });
     }catch(err){
       console.error(err);
@@ -1315,10 +1392,17 @@
     els.alertTitle.textContent = title;
     els.alertMsg.textContent = msg;
     alertConfirm = onConfirm;
+    $(".app").inert = els.settingsSheet.inert = true;
+    els.alertWrap.inert = false;
     els.alertWrap.classList.add("open");
+    els.alertCancel.focus();
   }
 
   function closeAlert(){
+    els.alertWrap.inert = true;
+    const settingsOpen = els.settingsSheet.classList.contains("open");
+    $(".app").inert = settingsOpen;
+    els.settingsSheet.inert = !settingsOpen;
     els.alertWrap.classList.remove("open");
     alertConfirm = null;
   }
@@ -1346,6 +1430,19 @@
   }
 
   function bindGlobalEvents(){
+    document.addEventListener("input", event => {
+      const input = event.target;
+      if(input.inputMode !== "numeric" || input.readOnly) return;
+      if(!/^\d{0,9}$/.test(input.value)){
+        input.value = input.dataset.valid ?? input.defaultValue;
+        showToast("請輸入最多 9 位的非負整數");
+      }
+      input.dataset.valid = input.value;
+    },true);
+    document.addEventListener("focusout", event => {
+      const input = event.target;
+      if(input.inputMode === "numeric") input.value = String(num(input.value));
+    });
     $$(".seg-btn").forEach(btn => btn.addEventListener("click", () => setView(btn.dataset.view)));
 
     els.settingsBtn.addEventListener("click", openSettings);
@@ -1375,6 +1472,11 @@
     els.nextTargetBtn.addEventListener("click", () => moveTarget(1));
     els.mainActionBtn.addEventListener("click", mainAction);
 
+    document.addEventListener("keydown", e => {
+      if(e.key !== "Escape") return;
+      if(!els.alertWrap.inert) closeAlert();
+      else if(!els.settingsSheet.inert) closeSettings();
+    });
     els.alertCancel.addEventListener("click", closeAlert);
     els.alertWrap.querySelector(".alert-bg").addEventListener("click", closeAlert);
     els.alertOk.addEventListener("click", () => {
@@ -1394,9 +1496,7 @@
     bindGlobalEvents();
     renderAll();
 
-    if(state.globalReceived <= 0){
-      setTimeout(openSettings, 250);
-    }
+
   }
 
   init();
@@ -1404,7 +1504,7 @@
 </script>
 
 <script>
-  if ("serviceWorker" in navigator) {
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js", { scope: "./" })
         .then(reg => {
