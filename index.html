@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
-  <title>靶場數據追蹤 V2.1</title>
+  <title>靶場數據追蹤 V2.2</title>
 
   <style>
     :root{
@@ -207,7 +207,16 @@
       margin-top:12px;padding-top:14px;border-top:1px dashed var(--line);
     }
     .anomaly-title{font-size:12px;color:#64748B;font-weight:800;margin-bottom:10px}
-    .anomaly-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .anomaly-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .counter.shortage{background:#fff4f2;border-color:#fac5bd}
+    .shortage,.shortage .name,.shortage .value,.shortage .counter-actions button{color:#b42318}
+    .shortage .counter-actions button{background:#ffe1dc}
+    .case-note{font-size:13px;color:#52647a;font-weight:700}
+    .case-note:not([hidden]){display:block;margin-top:14px}
+    #caseNote{display:block;width:100%;font-size:16px;padding:12px;border:1px solid #ced7e2;border-radius:12px;margin-top:6px}
+    .hero-badge.danger{white-space:normal;overflow-wrap:anywhere;color:#ffb4ad;background:#57252b}
+    .record-target-values,.summary-row{overflow-wrap:anywhere}
+    @media(min-width:600px){.anomaly-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
     .counter{
       border:1px solid var(--line);border-radius:15px;padding:9px;background:#FAFBFC;text-align:center
     }
@@ -412,7 +421,7 @@
       .brand-title{font-size:17px}.input-card,.counter{padding:6px}
       .hero-stat{padding:7px}.hero-stat .k{font-size:11px}
       .content{padding-inline:10px}.action-grid{grid-template-columns:46px 1fr 46px;gap:6px}
-      .anomaly-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+
     }
     @media(min-width:940px){
       .topbar-row,.content{max-width:1090px}
@@ -432,7 +441,7 @@
     <div class="topbar-row">
       <div class="brand">
         <div class="brand-title">靶場數據追蹤</div>
-        <div class="brand-sub">V2.1 ・ 本機紀錄</div>
+        <div class="brand-sub">V2.2 ・ 本機紀錄</div>
       </div>
       <div class="top-actions">
         <div class="save-pill"><span class="save-dot"></span><span id="saveText">已儲存</span></div>
@@ -643,11 +652,11 @@
       recv: 0,
       unfired: 0,
       misfires: 0,
-      deformed: 0
+      deformed: 0, missingCases: 0, caseNote: ""
     };
   }
 
-  const fields = ["sent","recv","unfired","misfires","deformed"];
+  const fields = ["sent","recv","unfired","misfires","deformed","missingCases"];
   function validate(condition){
     if(!condition) throw new Error("格式錯誤");
   }
@@ -675,8 +684,11 @@
       const targets = w.targets.map((t,j) => {
         const target = {};
         for(const key of fields){
+          if(key === "missingCases" && t[key] === undefined){ target[key] = 0; continue; }
           target[key] = count(legacy && !["sent","recv"].includes(key) ? t[key] ?? 0 : t[key]);
         }
+        validate(t.caseNote === undefined || (typeof t.caseNote === "string" && t.caseNote.length <= 200));
+        target.caseNote = t.caseNote ?? "";
         target.expected = count(t.expected ?? expectedShots[j] ?? target.sent);
         target.skipped = t.skipped === true && fields.every(k => target[k] === 0);
         return target;
@@ -752,12 +764,12 @@
   }
 
   function getTargetDiff(t){
-    return num(t.sent) - num(t.recv) - num(t.unfired) - num(t.misfires) - num(t.deformed);
+    return num(t.sent) - num(t.recv) - num(t.unfired) - num(t.misfires) - num(t.deformed) - t.missingCases;
   }
 
   function getStats(){
     const s = {
-      sent:0, recv:0, unfired:0, misfires:0, deformed:0,
+      sent:0, recv:0, unfired:0, misfires:0, deformed:0, missingCases:0,
       mismatch:0, mismatchTargets:0
     };
 
@@ -767,6 +779,7 @@
       s.unfired += num(t.unfired);
       s.misfires += num(t.misfires);
       s.deformed += num(t.deformed);
+      s.missingCases += t.missingCases;
 
       const d = getTargetDiff(t);
       if(pending(t)){
@@ -803,7 +816,12 @@
 
     const status = getGlobalStatus(s);
     els.globalStatusBadge.className = "hero-badge" + (status.type==="warning" ? " warning" : status.type==="danger" ? " danger" : "");
-    els.globalStatusBadge.textContent = status.text;
+    if(s.missingCases){
+      els.globalStatusBadge.className = "hero-badge danger";
+      els.globalStatusBadge.textContent = (status.type === "ok" ? "" : status.text + " · ") + `彈殼短少 ${s.missingCases} 枚`;
+    }else{
+      els.globalStatusBadge.textContent = status.text;
+    }
 
     let pct = 0;
     if(state.globalReceived > 0){
@@ -828,10 +846,11 @@
       return {cls:"warn", text:"尚未輸入", message:"請先確認送出數，再輸入回收數。"};
     }
     if(d === 0){
+      if(t.missingCases) return {cls:"bad",text:`彈殼短少 ${t.missingCases} 枚`,message:"已登記短少，可繼續操作。找回彈殼後請更新回收與短少數。"};
       return {cls:"", text:"數量相符", message:"送出、回收與異常彈藥已完成核對。"};
     }
     if(d > 0){
-      return {cls:"warn", text:`差 ${d} 發`, message:`還有 ${d} 發尚未歸類，請確認未擊發、不發彈或變形彈。`};
+      return {cls:"warn", text:`差 ${d} 發`, message:`還有 ${d} 發尚未歸類，請核對回收數及下方各項。`};
     }
     return {cls:"bad", text:`多 ${Math.abs(d)} 發`, message:`目前登記數比送出數多 ${Math.abs(d)} 發，請檢查輸入。`};
   }
@@ -857,7 +876,7 @@
     const t = currentTarget();
     const st = targetStatus(t);
     const diff = getTargetDiff(t);
-    const showAnomaly = diff !== 0 || num(t.unfired)+num(t.misfires)+num(t.deformed) > 0;
+    const showAnomaly = diff !== 0 || num(t.unfired)+num(t.misfires)+num(t.deformed) + t.missingCases > 0 || !!t.caseNote;
 
     els.operateView.innerHTML = `
       <div class="wave-strip">
@@ -905,12 +924,16 @@
         </div>
 
         <div class="anomaly" ${showAnomaly ? "" : "hidden"}>
-          <div class="anomaly-title">${diff === 0 ? "異常彈藥紀錄" : "請將差異分類到正確項目"}</div>
+          <div class="anomaly-title">${diff === 0 ? "差異紀錄" : "請核對差異項目"}</div>
           <div class="anomaly-grid">
             ${counterHTML("unfired","未擊發",num(t.unfired))}
             ${counterHTML("misfires","不發彈",num(t.misfires))}
             ${counterHTML("deformed","變形彈",num(t.deformed))}
+            ${counterHTML("missingCases","彈殼短少",t.missingCases)}
           </div>
+          <label class="case-note" ${t.missingCases || t.caseNote ? "" : "hidden"}>彈殼短少備註（選填）
+            <input id="caseNote" maxlength="200" placeholder="原因或處理情形">
+          </label>
         </div>
       </div>
 
@@ -920,12 +943,18 @@
       </div>
     `;
 
+    const note = $("#caseNote");
+    note.value = t.caseNote;
+    note.addEventListener("input", () => {
+      t.caseNote = note.value;
+      scheduleSave();
+    });
     bindOperateEvents();
   }
 
   function counterHTML(field, label, value){
     return `
-      <div class="counter">
+      <div class="counter ${field === "missingCases" ? "shortage" : ""}">
         <div class="name">${label}</div>
         <div class="value mono">${value}</div>
         <div class="counter-actions">
@@ -944,6 +973,7 @@
     if(isEmpty(t)) return t.skipped ? "本靶已標記未使用。" : "請輸入送出數，或按下方按鈕標記本靶未使用。";
     if(d < 0) return "登記數大於送出數，優先檢查回收彈殼與異常彈藥是否重複輸入。";
     if(d > 0) return `目前還差 ${d} 發。若確定沒有異常彈藥，請重新檢查回收彈殼數。`;
+    if(t.missingCases) return "短少已列入統計，不會重複扣除剩餘彈藥。";
     if(s.fullWaves === 0 && s.remaining > 0) return `目前剩 ${s.remaining} 發，不足下一個完整波次。`;
     return "本靶數量已相符。可至「紀錄」查看各靶明細。";
   }
@@ -1007,8 +1037,8 @@
     box.firstElementChild.textContent = st.cls ? "!" : "✓";
     box.lastElementChild.firstChild.textContent = st.text;
     $("small",box).textContent = st.message;
-    $(".anomaly").hidden = getTargetDiff(t) === 0 && !t.unfired && !t.misfires && !t.deformed;
-    $(".anomaly-title").textContent = getTargetDiff(t) ? "請核對差異項目" : "異常彈藥紀錄";
+    $(".anomaly").hidden = getTargetDiff(t) === 0 && !t.unfired && !t.misfires && !t.deformed && !t.missingCases && !t.caseNote;
+    $(".anomaly-title").textContent = getTargetDiff(t) ? "請核對差異項目" : "差異紀錄";
     $(".hint-card").lastChild.textContent = getSmartHint(t);
   }
 
@@ -1025,6 +1055,7 @@
     els.recordsView.innerHTML = `
       <div class="record-list">
         ${state.waves.map((w,wi) => {
+          const missing = w.targets.reduce((sum,t)=>sum+t.missingCases,0);
           const badTargets = w.targets.filter(pending).length;
           return `
             <div class="card record-card">
@@ -1033,18 +1064,20 @@
                   <div class="record-title">第 ${w.id} 波</div>
                   <div class="record-meta">${w.targets.length} 個靶位</div>
                 </div>
-                <div class="record-status ${badTargets ? "bad":""}">${badTargets ? `${badTargets} 靶待核對` : "✓ 全部相符"}</div>
+                <div class="record-status ${badTargets || missing ? "bad":""}">${[badTargets && `${badTargets} 靶待核對`,missing && `彈殼短少 ${missing} 枚`].filter(Boolean).join(" · ") || "✓ 全部相符"}</div>
               </div>
               <div class="record-targets">
                 ${w.targets.map((t,ti) => `
                   <button class="record-target" data-open-target="${wi}:${ti}">
                     <div class="record-target-top">
                       <span>靶位 ${ti+1}</span>
-                      <span>${t.skipped ? "未使用" : pending(t) ? "待核對" : "✓"}</span>
+                      <span>${t.skipped ? "未使用" : pending(t) ? "待核對" : t.missingCases ? "短少" : "✓"}</span>
                     </div>
                     <div class="record-target-values mono">
                       送 ${num(t.sent)} ・ 收 ${num(t.recv)}<br>
                       未 ${num(t.unfired)} ・ 壞 ${num(t.misfires)} ・ 變 ${num(t.deformed)}
+                      ${t.missingCases ? `<br><strong class="shortage">彈殼短少 ${t.missingCases} 枚</strong>` : ""}
+                      <div data-note="${wi}:${ti}"></div>
                     </div>
                   </button>
                 `).join("")}
@@ -1055,6 +1088,11 @@
             </div>`;
         }).join("")}
       </div>`;
+
+    $$("[data-note]",els.recordsView).forEach(el => {
+      const [wi,ti] = el.dataset.note.split(":");
+      el.textContent = state.waves[wi].targets[ti].caseNote;
+    });
 
     $$("[data-open-target]", els.recordsView).forEach(el => el.addEventListener("click", () => {
       const [wi,ti] = el.dataset.openTarget.split(":").map(Number);
@@ -1072,6 +1110,11 @@
     const s = getStats();
     els.statsView.innerHTML = `
       <div class="stats-grid">
+        <div class="card stat-card wide">
+          <div class="summary-row"><strong>彈殼短少合計</strong><strong class="shortage">${s.missingCases} 枚</strong></div>
+          ${state.waves.map(w => w.targets.map((t,i) => t.missingCases ?
+            `<div class="summary-row"><span>第 ${w.id} 波 · 靶位 ${i+1}</span><strong class="shortage">${t.missingCases} 枚</strong></div>` : "").join("")).join("")}
+        </div>
         ${statCard("總送出", s.sent, "發")}
         ${statCard("總回收彈殼", s.recv, "發")}
         ${statCard("未擊發", s.unfired, "發")}
@@ -1082,7 +1125,7 @@
         <div class="card stat-card wide">
           <div class="summary-row"><div class="k">實際消耗</div><div class="v mono">${s.consumed}</div></div>
           <div class="summary-row"><div class="k">剩餘彈藥</div><div class="v mono">${s.remaining}</div></div>
-          <div class="summary-row"><div class="k">剩餘剩餘完整波次</div><div class="v mono">${s.fullWaves}${s.waveRemainder ? ` + ${s.waveRemainder} 發` : ""}</div></div>
+          <div class="summary-row"><div class="k">剩餘完整波次</div><div class="v mono">${s.fullWaves}${s.waveRemainder ? ` + ${s.waveRemainder} 發` : ""}</div></div>
           <div class="summary-row"><div class="k">目前波次總數</div><div class="v mono">${state.waves.length}</div></div>
         </div>
       </div>
@@ -1359,9 +1402,9 @@
   }
 
   function exportCSV(){
-    const rows = [["波次","靶位","送出","回收彈殼","未擊發","不發彈","變形彈","差異","狀態"]];
+    const rows = [["波次","靶位","送出","回收彈殼","未擊發","不發彈","變形彈","彈殼短少","未歸類差異","狀態","彈殼短少備註"]];
     state.waves.forEach(w => w.targets.forEach((t,ti) => {
-      rows.push([w.id,ti+1,num(t.sent),num(t.recv),num(t.unfired),num(t.misfires),num(t.deformed),getTargetDiff(t),targetStatus(t).text]);
+      rows.push([w.id,ti+1,num(t.sent),num(t.recv),num(t.unfired),num(t.misfires),num(t.deformed),t.missingCases,getTargetDiff(t),targetStatus(t).text,/^\s*[=+@-]/.test(t.caseNote) ? String.fromCharCode(39) + t.caseNote : t.caseNote]);
     }));
     const csv = "\ufeff" + rows.map(r => r.map(v => `"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");
     downloadBlob(`shooting_tracker_${dateStamp()}.csv`, csv, "text/csv;charset=utf-8");
