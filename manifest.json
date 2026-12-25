@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "靶場數據追蹤 V2.2",
+  "name": "靶場數據追蹤 V2.3",
   "short_name": "靶場追蹤",
-  "description": "iPhone Pro Max 靶場數據追蹤與彈藥核對工具",
+  "description": "靶場數據追蹤與彈藥核對工具",
   "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F3F5F8",
-  "theme_color": "#0B1220",
+  "background_color": "#f2f5fa",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "./icon-192.png",

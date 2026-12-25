@@ -2,10 +2,10 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B1220" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="靶場數據追蹤" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="format-detection" content="telephone=no" />
@@ -14,424 +14,341 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
-  <title>靶場數據追蹤 V2.2</title>
+  <title>靶場數據追蹤 V2.3</title>
 
   <style>
     :root{
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --bg:#F3F5F8;
-      --card:#FFFFFF;
-      --ink:#111827;
-      --muted:#6B7280;
-      --line:#E5E7EB;
-      --blue:#0A84FF;
-      --blue-soft:#EAF4FF;
-      --green:#30D158;
-      --green-soft:#ECFBF1;
-      --orange:#FF9F0A;
-      --orange-soft:#FFF4E5;
-      --red:#FF453A;
-      --red-soft:#FFF0EF;
-      --purple:#5E5CE6;
-      --shadow:0 12px 30px rgba(15,23,42,.08);
-      --radius:22px;
+      --safe-top:env(safe-area-inset-top,0px);
+      --safe-bottom:env(safe-area-inset-bottom,0px);
+      --bg:#f2f5fa; --ink:#132540; --muted:#53657e; --line:#dce4ef;
+      --blue:#155bda; --soft:#edf4ff; --green:#087347; --red:#b52727;
+      --page:720px;
+      --gap:14px;
     }
-
     *{box-sizing:border-box}
-    html,body{margin:0;padding:0;width:100%;height:100%;background:var(--bg);color:var(--ink)}
+    [hidden]{display:none!important}
     body{
-      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
-      -webkit-font-smoothing:antialiased;
-      -webkit-tap-highlight-color:transparent;
+      margin:0;background:var(--bg);color:var(--ink);
+      font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+      font-variant-numeric:tabular-nums;
+      -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
       overscroll-behavior:none;
-      overflow:hidden;
-      touch-action:manipulation;
     }
-    button,input{font:inherit}
-    button{border:0;background:none}
-    .mono{font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1}
-
-    .app{
-      height:100vh;
-      height:100dvh;
-      display:flex;
-      flex-direction:column;
-      overflow:hidden;
+    h1,h2,p{margin:0}
+    button,input,select{font:inherit;color:inherit;min-width:0}
+    button,select{cursor:pointer;touch-action:manipulation}
+    button{
+      min-height:44px;padding:0 10px;border:0;border-radius:12px;
+      background:transparent;font-weight:700;
+      display:inline-flex;align-items:center;justify-content:center;gap:7px;
+      overflow-wrap:anywhere;transition:background-color .15s,transform .15s;
     }
-
-    /* ===== Top App Bar ===== */
-    .topbar{
-      flex:0 0 auto;
-      padding:calc(var(--safe-top) + 12px) 16px 10px;
-      background:rgba(243,245,248,.90);
-      backdrop-filter:saturate(160%) blur(18px);
-      -webkit-backdrop-filter:saturate(160%) blur(18px);
-      border-bottom:1px solid rgba(17,24,39,.06);
-      z-index:20;
+    button:disabled{opacity:.42;cursor:default}
+    button:active:not(:disabled){transform:scale(.97);filter:brightness(.94)}
+    :focus-visible{outline:3px solid #418aff;outline-offset:2px}
+    input{width:100%;font-weight:700;border:1px solid #c8d5e6;background:#f8fafd;border-radius:11px;padding:10px}
+    input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #216aec20;background:#fff}
+    input::placeholder{font-size:16px;color:#718199;font-weight:500}
+    button svg,.setting-label svg{
+      width:20px;height:20px;flex:none;fill:none;stroke:currentColor;
+      stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
     }
-    .topbar-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-    .brand{min-width:0}
-    .brand-title{font-size:19px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .brand-sub{font-size:11px;color:var(--muted);margin-top:2px}
-    .top-actions{display:flex;align-items:center;gap:8px}
-    .icon-btn{
-      width:42px;height:42px;border-radius:50%;
-      display:grid;place-items:center;
-      background:#fff;border:1px solid var(--line);
-      box-shadow:0 4px 12px rgba(15,23,42,.05);
-      color:#334155;
-      font-size:19px;
-    }
-    .icon-btn:active{transform:scale(.96)}
-    .save-pill{
-      height:30px;padding:0 10px;border-radius:999px;
-      display:flex;align-items:center;gap:6px;
-      background:#fff;border:1px solid var(--line);
-      color:var(--muted);font-size:11px;font-weight:700;
-      white-space:nowrap;
-    }
-    .save-dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
-
-    /* ===== Scroll Body ===== */
-    .content{
-      flex:1 1 auto;
-      overflow:auto;
-      -webkit-overflow-scrolling:touch;
-      padding:14px 14px 120px;
-    }
-
-    /* ===== Hero ===== */
-    .hero{
-      background:linear-gradient(145deg,#0B1220 0%,#15233B 100%);
-      color:#fff;border-radius:28px;padding:18px;
-      box-shadow:0 18px 40px rgba(11,18,32,.20);
-      position:relative;overflow:hidden;
-    }
-    .hero:after{
-      content:"";position:absolute;right:-50px;top:-70px;width:180px;height:180px;border-radius:50%;
-      background:radial-gradient(circle,rgba(10,132,255,.33),rgba(10,132,255,0) 70%);
-      pointer-events:none;
-    }
-    .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-    .hero-label{font-size:12px;color:#A8B3C5;font-weight:700;letter-spacing:.04em}
-    .hero-number{display:flex;align-items:flex-end;gap:6px;margin-top:4px}
-    .hero-number strong{font-size:54px;line-height:.95;letter-spacing:-2px}
-    .hero-number span{font-size:15px;color:#B8C2D3;margin-bottom:6px}
-    .hero-badge{
-      border-radius:999px;padding:8px 11px;font-size:12px;font-weight:800;
-      background:rgba(48,209,88,.16);color:#7BEA9C;border:1px solid rgba(123,234,156,.18);
-      display:flex;align-items:center;gap:6px;white-space:nowrap;
-    }
-    .hero-badge.warning{background:rgba(255,159,10,.16);color:#FFC266;border-color:rgba(255,194,102,.18)}
-    .hero-badge.danger{background:rgba(255,69,58,.17);color:#FF8A82;border-color:rgba(255,138,130,.18)}
-    .hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
-    .hero-stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:10px}
-    .hero-stat .v{font-size:19px;font-weight:800}
-    .hero-stat .k{font-size:10px;color:#AEB8C8;margin-top:2px}
-    .progress-wrap{margin-top:14px}
-    .progress-track{height:7px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
-    .progress-bar{height:100%;width:0%;background:linear-gradient(90deg,#0A84FF,#64D2FF);border-radius:999px;transition:width .25s ease}
-    .progress-caption{display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:#AEB8C8}
-
-    /* ===== Segmented ===== */
-    .segmented{
-      margin:14px 0 12px;padding:4px;
-      background:#E7EBF0;border-radius:14px;
-      display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
-    }
-    .seg-btn{
-      height:38px;border-radius:10px;font-size:13px;font-weight:800;color:#64748B;
-    }
-    .seg-btn.active{background:#fff;color:#111827;box-shadow:0 2px 8px rgba(15,23,42,.08)}
-
-    /* ===== Generic Card ===== */
     .card{
-      background:var(--card);border:1px solid rgba(17,24,39,.06);
-      border-radius:var(--radius);box-shadow:var(--shadow);
+      background:#fff;border:1px solid #e0e7f0;border-radius:19px;
+      box-shadow:0 3px 12px #102a5406;min-width:0;
     }
+    .primary-btn,.action-main{
+      width:100%;min-height:52px;background:var(--blue);color:white;
+      font-size:17px;box-shadow:0 4px 10px #135ce522;
+    }
+    .secondary-btn,.action-square,.stepper button,.icon-btn{background:#eef3f9;color:#334c6c}
+    .text-btn{font-size:14px;color:var(--blue);padding:0 4px}
+    .danger-btn{color:var(--red);background:#fff0f0}
+    .app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+    .topbar,.bottom-action,.content{
+      padding-left:max(var(--gap),env(safe-area-inset-left));
+      padding-right:max(var(--gap),env(safe-area-inset-right));
+    }
+    .topbar{padding-block:calc(var(--safe-top) + 8px) 8px;background:white;border-bottom:1px solid var(--line)}
+    .topbar-row,h1,.top-actions,.save-pill,.hero-top,.hero-grid,.setting-label,
+    .setting-head,.step-row,.stepper,.summary-row,.record-head,.sheet-head{
+      display:flex;align-items:center;gap:8px;
+    }
+    .topbar-row,.hero-top,.hero-grid,.step-row,.setting-head,.summary-row,.record-head,.sheet-head{justify-content:space-between}
+    .topbar-row,.action-grid{margin:auto;max-width:var(--page)}
+    h1{font-size:19px;letter-spacing:.01em}
+    .logo{width:35px;height:35px}
+    .icon-btn{width:44px;border-radius:50%;font-size:25px}
+    .icon-btn svg{width:23px;height:23px}
+    .save-pill{color:var(--muted);font-size:12px;gap:5px;margin-right:4px;white-space:nowrap}
+    .save-dot{width:7px;height:7px;border-radius:50%;background:#1aad77}
+    .failed{color:var(--red)}.failed .save-dot{background:var(--red)}
+    .content{overflow-y:auto;flex:1;padding-top:var(--gap);padding-bottom:calc(18px + var(--safe-bottom))}
+    .overview,.workspace{max-width:var(--page);margin:auto}
+    .workspace{min-width:0}
+    .hero{
+      color:#fff;border-radius:19px;padding:16px 18px;position:relative;overflow:hidden;
+      background:radial-gradient(ellipse at 95% 52%,#164e9f,transparent 75%),linear-gradient(115deg,#0d1e3a,#10366a);
+      box-shadow:0 5px 15px #12356012;
+    }
+    .hero:before{
+      content:"";position:absolute;inset:0;opacity:.12;
+      background-image:linear-gradient(#a6d2ff 1px,transparent 1px),linear-gradient(90deg,#a6d2ff 1px,transparent 1px);
+      background-size:24px 24px;mask-image:linear-gradient(90deg,transparent,#000);
+    }
+    .scope{position:absolute;width:208px;right:-32px;top:50%;transform:translateY(-50%);opacity:.2}
+    #intro,#balance{position:relative}
+    .setup .scope{opacity:1;width:clamp(164px,48vw,210px);right:-9px}
+    .eyebrow{color:#91dfff;font-size:11px;letter-spacing:.18em;font-weight:700}
+    .eyebrow span{color:#609ded}
+    #intro h2{font-size:25px;letter-spacing:.03em;margin:4px 0}
+    #intro p{font-size:14px;line-height:1.6;color:#dce9ff}
+    .hero-label,.hero-grid,.hero-number span{color:#d7e6ff;font-size:14px}
+    .hero-badge{background:#134c49;color:#9afad5;border-radius:10px;font-size:13px;font-weight:700;padding:4px 9px}
+    .hero-badge.warning{background:#503821;color:#ffd68b}
+    .hero-badge.danger{background:#632631;color:#ffd6d0}
+    #usage{float:right;font-size:13px;margin-top:10px;color:#d7e6ff}
+    .hero-number{line-height:1.2;margin:2px 0 10px;overflow-wrap:anywhere}
+    .hero-number strong{font-size:clamp(30px,8vw,42px);letter-spacing:-.02em;margin-right:4px}
+    .progress-track{height:5px;border-radius:9px;background:#ffffff38;overflow:hidden}
+    #progressBar{height:100%;background:#62d7ff;transition:width .2s}
+    .hero-grid{margin-top:12px;font-size:13px;flex-wrap:wrap}
+    .hero-grid b{font-size:16px;color:white;margin-left:2px;overflow-wrap:anywhere}
 
-    /* ===== Operation panel ===== */
-    .wave-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-    .wave-title{font-size:13px;color:var(--muted);font-weight:700}
-    .wave-title strong{font-size:18px;color:var(--ink)}
-    .mini-nav{display:flex;gap:8px}
-    .mini-btn{
-      height:36px;min-width:36px;border-radius:12px;background:#fff;border:1px solid var(--line);
-      color:#475569;font-weight:900;
+    /* Setup and shared settings */
+    .setup .workspace{margin-top:var(--gap)}
+    #setupView{padding:0 18px 18px}
+    .setting-row{padding:16px 0}
+    .setting-row+.setting-row{border-top:1px solid var(--line)}
+    .setting-label{font-weight:700}
+    .setting-label svg{color:var(--blue)}
+    .received{position:relative;margin:12px 0 9px}
+    .received input{height:54px;font-size:22px;padding:0 48px 0 14px}
+    .received span{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+    .increments,.expected-grid,.sheet-actions,.stats-actions{
+      display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));
     }
-    .mini-btn:disabled{opacity:.35}
+    .increments{grid-template-columns:repeat(4,1fr)}
+    .increments button,.stepper button,.quick-btn{color:var(--blue);font-size:15px;background:var(--soft);padding:0 4px}
+    #clearReceived{color:var(--muted);background:#f2f5f9}
+    .stepper button{width:44px;font-size:22px}
+    .stepper output{min-width:42px;text-align:center;font-size:21px;font-weight:700}
+    .setting-head{margin:-8px 0 4px;flex-wrap:wrap;gap:0}
+    .expected-grid{grid-template-columns:repeat(auto-fit,minmax(min(120px,46%),1fr))}
+    .expected-item{position:relative}
+    .expected-item span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);pointer-events:none}
+    .expected-item input{height:48px;text-align:right;font-size:18px;padding-left:51px}
+    .expected-item input:focus{padding-left:8px}
+    .expected-item:focus-within span{visibility:hidden}
+    .summary-row{padding:12px 0;overflow-wrap:anywhere;font-size:15px;color:var(--muted)}
+    .summary-row+.summary-row{border-top:1px solid #e7edf4}
+    .summary-row strong,.summary-row .v{color:var(--ink);text-align:right;font-weight:700}
+    #introSummary{display:flex;gap:12px;border:0;box-shadow:none;background:transparent;margin-bottom:15px}
+    #introSummary .summary-row{flex:1;display:block;border:0;padding:0;font-size:13px}
+    #introSummary strong{display:block;text-align:left;margin-top:2px;font-size:17px}
+    #restoreBackup{display:flex;margin:6px auto 0;color:var(--muted)}
 
-    .target-card{padding:18px}
-    .target-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-    .target-kicker{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-    .target-title{font-size:24px;font-weight:900;letter-spacing:-.4px;margin-top:2px}
-    .target-status{
-      padding:7px 10px;border-radius:999px;font-size:11px;font-weight:900;
-      background:var(--green-soft);color:#13823B;white-space:nowrap;
+    /* Entry */
+    .segmented{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#e3eaf4;
+      border-radius:15px;padding:4px;margin:12px 0 6px;
     }
-    .target-status.warn{background:var(--orange-soft);color:#B76B00}
-    .target-status.bad{background:var(--red-soft);color:#C92E25}
-
-    .pair-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
-    .input-card{
-      border:1px solid var(--line);border-radius:18px;padding:12px;background:#FBFCFE;
+    .seg-btn{color:#4b5f7b;font-size:15px;padding:0}
+    .seg-btn.active{background:white;color:var(--blue);box-shadow:0 2px 6px #16356612}
+    .wave-strip{display:flex;align-items:center;margin:9px 0;gap:14px}
+    .wave-strip strong{white-space:nowrap;font-size:17px}
+    .target-list{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;padding:3px;position:relative}
+    .target-list button:focus-visible{outline-offset:0}
+    .wave-strip select{
+      max-width:41%;flex:none;font-size:16px;font-weight:700;background:white;border:1px solid var(--line);height:44px;border-radius:12px;padding-inline:6px;
     }
-    .input-label{font-size:12px;font-weight:800;color:#64748B;margin-bottom:8px}
-    .big-input{
-      width:100%;height:68px;border-radius:15px;border:2px solid transparent;
-      background:#fff;text-align:center;font-size:32px;font-weight:900;color:#111827;
-      outline:none;box-shadow:inset 0 0 0 1px #E4E8EE;
+    .target-list button{flex:none;background:white;color:var(--muted);font-size:14px;border:1px solid var(--line)}
+    .target-list button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
+    .target-list button:before{content:"✓";font-weight:bold;color:var(--green)}
+    .target-list button.warn:before{content:"";width:8px;height:8px;background:#f5a323;border-radius:50%}
+    .target-list button.bad:before{content:"!";color:var(--red)}
+    .target-list button.skipped:before{content:"–";color:var(--muted)}
+    .target-list button[aria-pressed=true]:before{color:white}
+    .target-card{padding:14px}
+    .pair-grid,.anomaly-grid,.record-targets,.stats-grid{
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
     }
-    .big-input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(10,132,255,.12)}
-    .big-input.recv{color:#118C3B}
-    input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-
-    .quick-row{display:flex;gap:8px;margin-top:8px}
-    .quick-btn{
-      flex:1;height:34px;border-radius:10px;background:#EEF2F7;color:#475569;font-size:12px;font-weight:800;
-    }
-    .quick-btn:active{background:#E2E8F0}
-
-    .reconcile{
-      margin-top:14px;border-radius:16px;padding:12px 13px;
-      display:flex;align-items:center;gap:10px;background:var(--green-soft);color:#17733A;
-      font-size:13px;font-weight:800;
-    }
-    .reconcile.warn{background:var(--orange-soft);color:#A95D00}
-    .reconcile.bad{background:var(--red-soft);color:#B8261E}
-    .reconcile-icon{font-size:18px}
-    .reconcile small{display:block;font-size:10px;font-weight:600;opacity:.78;margin-top:1px}
-
-    .anomaly{
-      margin-top:12px;padding-top:14px;border-top:1px dashed var(--line);
-    }
-    .anomaly-title{font-size:12px;color:#64748B;font-weight:800;margin-bottom:10px}
-    .anomaly-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-    .counter.shortage{background:#fff4f2;border-color:#fac5bd}
-    .shortage,.shortage .name,.shortage .value,.shortage .counter-actions button{color:#b42318}
-    .shortage .counter-actions button{background:#ffe1dc}
-    .case-note{font-size:13px;color:#52647a;font-weight:700}
-    .case-note:not([hidden]){display:block;margin-top:14px}
-    #caseNote{display:block;width:100%;font-size:16px;padding:12px;border:1px solid #ced7e2;border-radius:12px;margin-top:6px}
-    .hero-badge.danger{white-space:normal;overflow-wrap:anywhere;color:#ffb4ad;background:#57252b}
-    .record-target-values,.summary-row{overflow-wrap:anywhere}
-    @media(min-width:600px){.anomaly-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-    .counter{
-      border:1px solid var(--line);border-radius:15px;padding:9px;background:#FAFBFC;text-align:center
-    }
-    .counter .name{font-size:11px;color:#64748B;font-weight:800}
-    .counter .value{font-size:24px;font-weight:900;margin:4px 0}
-    .counter-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-    .counter-actions button{height:30px;border-radius:9px;background:#EDF1F5;font-weight:900;color:#334155}
-    .counter-actions button:active{transform:scale(.97)}
-
-    .hint-card{
-      margin-top:12px;padding:14px 15px;background:#fff;border:1px solid var(--line);border-radius:18px;
-      color:#475569;font-size:12px;line-height:1.5;
-    }
-    .hint-card strong{color:#111827}
-
-    .empty{
-      text-align:center;padding:42px 20px;color:#64748B
-    }
-    .empty-emoji{font-size:38px;margin-bottom:8px}
-    .empty-title{font-size:18px;font-weight:900;color:#1F2937}
-    .empty p{font-size:13px;line-height:1.6;margin:6px auto 16px;max-width:280px}
-    .primary-btn{
-      height:48px;border-radius:14px;padding:0 18px;
-      background:var(--blue);color:white;font-weight:900;font-size:15px;
-      box-shadow:0 10px 20px rgba(10,132,255,.22);
-    }
-    .primary-btn:active{transform:scale(.98)}
-    .secondary-btn{
-      height:44px;border-radius:13px;padding:0 15px;background:#EEF2F7;color:#334155;font-weight:800;
-    }
-    .danger-btn{
-      height:44px;border-radius:13px;padding:0 15px;background:var(--red-soft);color:#C72B22;font-weight:900;
-    }
-
-    /* ===== Records ===== */
-    .record-list{display:flex;flex-direction:column;gap:10px}
-    .record-card{padding:14px}
-    .record-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .record-title{font-size:16px;font-weight:900}
-    .record-meta{font-size:11px;color:var(--muted);margin-top:2px}
-    .record-status{font-size:11px;font-weight:900;padding:6px 9px;border-radius:999px;background:var(--green-soft);color:#1A7C3D}
-    .record-status.bad{background:var(--red-soft);color:#C72B22}
-    .record-targets{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
-    .record-target{border:1px solid var(--line);border-radius:13px;padding:9px;background:#FAFBFC}
-    .record-target-top{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#64748B}
-    .record-target-values{font-size:12px;color:#334155;margin-top:6px;line-height:1.5}
-    .record-actions{display:flex;justify-content:flex-end;margin-top:10px}
-
-    /* ===== Stats ===== */
-    .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-    .stat-card{padding:16px}
-    .stat-card .k{font-size:11px;color:#64748B;font-weight:800}
-    .stat-card .v{font-size:30px;font-weight:900;margin-top:4px}
-    .stat-card .sub{font-size:10px;color:#94A3B8;margin-top:2px}
-    .stat-card.wide{grid-column:1 / -1}
-    .summary-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #EEF2F7}
-    .summary-row:last-child{border-bottom:0}
-    .summary-row .k{font-size:13px;color:#64748B}
-    .summary-row .v{font-size:16px;font-weight:900}
-    .stats-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-
-    /* ===== Bottom action ===== */
+    .input-card,.counter{min-width:0}
+    .input-label,.counter .name{font-size:15px;font-weight:700;display:block;margin-bottom:7px}
+    .number-control{display:flex;align-items:center;background:#f2f6fc;border-radius:12px}
+    .number-control button{width:44px;flex:none;font-size:22px;color:var(--blue);padding:0}
+    .number-control input{background:transparent;border-color:transparent;padding:0;text-align:center;height:52px;font-size:24px}
+    .number-control:focus-within{box-shadow:0 0 0 2px var(--blue)}
+    .number-control input:focus{box-shadow:none}
+    .number-control.expanded{display:grid;grid-template-columns:1fr 1fr}
+    .number-control.expanded input{grid-row:1;grid-column:1/-1}
+    .number-control.expanded button{width:100%}
+    .expected-item.large span{position:static;display:block;margin-bottom:2px}
+    .expected-item.large input{padding-left:6px;font-size:16px}
+    .expected-item.large:focus-within span{visibility:visible}
+    .quick-btn{width:100%;margin-top:8px;font-size:14px}
+    .reconcile{margin-top:14px;background:#e6f8f0;color:#0c6946;padding:11px 13px;font-size:15px;border-radius:12px}
+    .reconcile.warn{background:#fff4df;color:#8a4c00}
+    .reconcile.bad{background:#fff0ee;color:#ab2824}
+    .reconcile small{display:block;margin-top:2px;font-size:13px}
+    .anomaly{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+    .anomaly-grid{gap:14px 10px}
+    .counter .name{font-size:14px;color:var(--muted)}
+    .counter .number-control input{font-size:19px;height:44px}
+    .shortage,.shortage .name,.shortage button,.summary-row .shortage{color:var(--red)}
+    .shortage .number-control{background:#fff2f0}
+    .case-note{display:block;margin-top:14px;font-size:14px}
+    #caseNote{font-size:16px;margin-top:6px}
+    .hint-card,.setting-note,.record-meta{font-size:13px;color:var(--muted);line-height:1.6;margin-top:10px}
     .bottom-action{
-      position:fixed;left:0;right:0;bottom:0;z-index:30;
-      padding:10px 14px calc(max(10px,var(--safe-bottom)) + 2px);
-      background:rgba(255,255,255,.93);
-      backdrop-filter:saturate(170%) blur(22px);
-      -webkit-backdrop-filter:saturate(170%) blur(22px);
-      border-top:1px solid rgba(17,24,39,.08);
+      border-top:1px solid var(--line);background:white;
+      padding-block:10px max(10px,var(--safe-bottom));
     }
-    .action-grid{display:grid;grid-template-columns:54px 1fr 54px;gap:10px;max-width:600px;margin:auto}
-    .action-square{
-      height:54px;border-radius:17px;background:#EEF2F7;color:#334155;font-size:20px;font-weight:900;
-    }
-    .action-square:disabled{opacity:.35}
-    .action-main{
-      height:54px;border-radius:17px;background:var(--blue);color:#fff;
-      font-weight:900;font-size:15px;box-shadow:0 10px 22px rgba(10,132,255,.24);
-    }
-    .action-main.good{background:#20B850;box-shadow:0 10px 22px rgba(32,184,80,.22)}
-    .action-main.warn{background:var(--orange);box-shadow:0 10px 22px rgba(255,159,10,.22)}
-    .action-main:active,.action-square:active{transform:scale(.98)}
+    .action-grid{display:grid;gap:10px;grid-template-columns:52px minmax(0,1fr) 52px}
+    .action-square svg{width:26px;height:26px}
+    .action-main.good{background:var(--green)}
+    .action-main.warn{background:#ffe6ba;color:#794000}
+    .action-main{font-size:16px;box-shadow:none}
 
-    /* ===== Sheets ===== */
-    .sheet-backdrop{
-      position:fixed;inset:0;background:rgba(15,23,42,.38);
-      opacity:0;pointer-events:none;transition:.22s;z-index:60;
-      backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)
-    }
+    /* Records and stats */
+    .record-list{display:grid;gap:12px}
+    .record-card,.stat-card{padding:15px}
+    .record-title{font-size:17px;font-weight:700}
+    .record-meta{margin:2px 0 0}
+    .record-status{color:var(--green);font-size:13px;font-weight:700}
+    .record-status.bad{color:var(--red)}
+    .record-targets{margin:12px 0}
+    .record-target{border:1px solid var(--line);text-align:left;display:block;padding:10px;background:#f8faff;font-size:14px}
+    .record-target-top{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}
+    .record-target-values .shortage{display:block}
+    .record-target-values{font-size:13px;color:var(--muted);line-height:1.6;margin-top:5px;font-weight:500}
+    .record-actions{text-align:right;font-size:14px}
+    .filters{display:flex;gap:6px;margin:10px 0}
+    .filters button{font-size:14px;padding:0 8px;flex:auto;background:white;color:var(--muted)}
+    .filters button[aria-pressed=true]{background:var(--blue);color:white}
+    .empty{padding:28px;text-align:center;color:var(--muted)}
+    .stats-grid{margin-top:14px}
+    .stat-card .k,.stat-card .sub{font-size:14px;color:var(--muted)}
+    .stat-card:not(.wide) .v{font-size:26px;font-weight:700;overflow-wrap:anywhere}
+    .stat-card.wide{grid-column:1/-1;padding-block:6px}
+    .stats-actions,.sheet-actions{margin-top:12px}
+    .stats-actions button{background:white;border:1px solid var(--line)}
+
+    /* Dialogs and feedback */
+    .sheet-backdrop,.alert-bg{position:fixed;inset:0;background:#0d203b70;backdrop-filter:blur(3px)}
+    .sheet-backdrop,.alert-wrap{z-index:60;visibility:hidden}
+    .sheet-backdrop.open,.alert-wrap.open{visibility:visible}
     .sheet{
-      position:fixed;left:0;right:0;bottom:0;z-index:61;
-      background:#F8FAFC;border-radius:26px 26px 0 0;
-      transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);
-      max-height:88dvh;overflow:auto;
-      padding:8px 14px calc(max(18px,var(--safe-bottom)) + 4px);
-      box-shadow:0 -18px 50px rgba(15,23,42,.18);
+      position:fixed;inset:auto 0 0;z-index:61;margin:auto;max-width:600px;
+      background:white;border-radius:22px 22px 0 0;
+      display:flex;flex-direction:column;max-height:94vh;max-height:94dvh;
+      visibility:hidden;transform:translateY(100%);transition:transform .2s;
     }
-    .sheet.open{transform:translateY(0)}
-    .sheet-backdrop.open{opacity:1;pointer-events:auto}
-    .grabber{width:42px;height:5px;border-radius:999px;background:#CDD5DF;margin:2px auto 12px}
-    .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-    .sheet-title{font-size:20px;font-weight:900}
-    .sheet-close{width:36px;height:36px;border-radius:50%;background:#E8EDF3;color:#64748B;font-size:18px}
-    .setting-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
-    .setting-label{font-size:12px;color:#64748B;font-weight:800;margin-bottom:8px}
-    .setting-input{
-      width:100%;height:48px;border:1px solid #D8DEE7;border-radius:13px;background:#FBFCFE;
-      padding:0 12px;font-size:20px;font-weight:900;outline:none;text-align:center;
-    }
-    .setting-input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(10,132,255,.1)}
-    .stepper{display:grid;grid-template-columns:50px 1fr 50px;gap:8px}
-    .stepper button{height:48px;border-radius:13px;background:#EEF2F7;font-size:22px;font-weight:900;color:#334155}
-    .expected-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-    .expected-item label{display:block;text-align:center;font-size:10px;color:#64748B;font-weight:800;margin-bottom:4px}
-    .expected-item input{height:42px;font-size:16px;padding:0 4px}
-    .sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-    .sheet-actions .primary-btn,.sheet-actions .secondary-btn,.sheet-actions .danger-btn{width:100%}
-    .setting-note{font-size:11px;color:#94A3B8;line-height:1.5;margin-top:7px}
-
-    /* ===== Alert ===== */
-    .alert-wrap{
-      position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;
-      opacity:0;pointer-events:none;transition:.18s;
-    }
-    .alert-wrap.open{opacity:1;pointer-events:auto}
-    .alert-bg{position:absolute;inset:0;background:rgba(15,23,42,.38);backdrop-filter:blur(3px)}
-    .alert-card{
-      width:min(340px,90vw);position:relative;background:#fff;border-radius:22px;padding:18px;box-shadow:0 24px 70px rgba(15,23,42,.28)
-    }
-    .alert-title{font-size:18px;font-weight:900}
-    .alert-msg{font-size:13px;line-height:1.55;color:#64748B;margin-top:6px}
+    .sheet.open{transform:none;visibility:visible}
+    .sheet-head{padding:10px 18px;border-bottom:1px solid var(--line);font-size:19px;font-weight:700}
+    .sheet-content{overflow:auto;padding:0 18px;overscroll-behavior:contain}
+    .sheet-foot{border-top:1px solid var(--line);padding:12px 18px max(12px,var(--safe-bottom))}
+    .setting-note{margin-top:4px}
+    .alert-wrap{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px}
+    .alert-card{width:min(340px,100%);position:relative;background:#fff;border-radius:20px;padding:20px;max-height:100%;overflow:auto}
+    .alert-title{font-size:19px;font-weight:700}
+    .alert-msg{font-size:15px;line-height:1.6;color:var(--muted);margin-top:8px}
     .alert-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-    .alert-actions button{height:44px;border-radius:13px;font-weight:900}
-    .alert-cancel{background:#EEF2F7;color:#334155}
-    .alert-ok{background:var(--red);color:#fff}
-
-    /* ===== Toast ===== */
+    .alert-cancel{background:#eef3f9}
+    .alert-ok{background:var(--blue);color:#fff}
+    .alert-ok.destructive{background:var(--red)}
     .toast{
-      position:fixed;left:50%;bottom:calc(84px + var(--safe-bottom));transform:translate(-50%,20px);
-      z-index:100;background:#111827;color:#fff;border-radius:999px;padding:10px 14px;
-      font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;
-      box-shadow:0 12px 30px rgba(15,23,42,.24)
+      position:fixed;left:50%;bottom:calc(84px + var(--safe-bottom));transform:translateX(-50%);
+      max-width:94%;width:max-content;z-index:100;background:#13223b;color:white;
+      display:flex;align-items:center;gap:6px;border-radius:16px;padding:10px 14px;
+      font-size:14px;visibility:hidden;pointer-events:none;
     }
-    .toast.show{opacity:1;transform:translate(-50%,0)}
-    .toast button{color:#69B8FF;font-weight:900;margin-left:8px}
+    .toast.show{visibility:visible}
+    .toast button{color:#9ad6ff;pointer-events:auto;flex:none}
 
-    /* ===== Keyboard / orientation tweaks ===== */
-    @media (max-width:390px){
-      .hero-number strong{font-size:48px}
-      .pair-grid{gap:8px}
-      .target-card{padding:15px}
-      .anomaly-grid{gap:6px}
-      .expected-grid{grid-template-columns:repeat(3,1fr)}
+    @media(min-height:560px){
+      .segmented{position:sticky;top:0;z-index:2;box-shadow:0 0 0 4px var(--bg)}
+      .content{scroll-padding-top:60px}
     }
-    @media (orientation:landscape) and (max-height:500px){
-      .hero{padding:14px}
-      .hero-number strong{font-size:40px}
-      .hero-grid{margin-top:10px}
-      .content{padding-bottom:88px}
+    @media(max-width:374px){
+      :root{--gap:10px}
+      h1{font-size:16px;gap:5px}.logo{width:29px;height:29px}
+      .topbar-row,.top-actions,.hero-grid,.action-grid{gap:4px}
+      .hero,#setupView,.target-card{padding-inline:12px}
+      .setup .scope{right:-28px;width:144px}
+      #intro p{font-size:13px}
+      .hero-grid{font-size:12px}.hero-grid b{font-size:14px}
+      .stepper output{min-width:30px}
+      .action-grid{grid-template-columns:44px minmax(0,1fr) 44px}
+      .filters button{padding:0 4px}
     }
-
-    :root{--blue:#1265da;--shadow:0 5px 18px #132a4a08;--muted:#52647a}
-    button{cursor:pointer}
-    button:disabled{cursor:default}
-    button:focus-visible{outline:3px solid #4288fa;outline-offset:2px}
-    .topbar-row,.content{width:100%;max-width:720px;margin:auto}
-    .content{padding-bottom:calc(110px + var(--safe-bottom))}
-    .brand{padding-left:48px;position:relative}
-    .brand:before{content:"";position:absolute;inset:2px auto auto 0;width:37px;height:37px;border-radius:12px;
-      background:radial-gradient(circle,#fff 3px,transparent 3.5px 6px,#fff 6.5px 8px,transparent 8.5px 11px,#fff 11.5px 13px,transparent 13.5px),var(--blue)}
-    .failed{color:#b21b16}.failed .save-dot{background:#de3229}
-    .hero{background:linear-gradient(115deg,#0b192e,#143869);box-shadow:0 7px 18px #122e551a;border-radius:22px}
-    .hero:after{width:300px;height:300px;top:-102px;right:-56px;opacity:.13;
-      background:repeating-radial-gradient(circle,transparent 0 24px,#7ab9ff 25px 26px,transparent 27px 34px)}
-    .hero-top,.hero-grid,.progress-wrap{position:relative;z-index:1}
-    .hero-badge{background:#114435}
-    .hero-badge.warning{background:#493925;color:#ffcd80}
-    .hero-number strong{font-size:clamp(32px,9vw,52px);letter-spacing:-1px}
-    .hero-top{flex-wrap:wrap}
-    .hero-stat{min-width:0}.hero-stat .v,.stat-card .v,.counter .value{overflow-wrap:anywhere}
-    .hero-stat .k,.progress-caption{font-size:12px;color:#d0dced}
-    .hero-label{color:#d0dced}
-    .empty svg{color:var(--blue);margin-bottom:12px}
-    .empty-title{font-size:21px}.empty p{font-size:15px;margin:10px auto 22px}
-    .seg-btn{font-size:15px;height:42px}.seg-btn.active{color:var(--blue)}
-    .sheet{max-width:680px;margin:auto}
-    .quick-row{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-    .quick-btn:first-child{grid-column:1/-1;color:var(--blue);background:var(--blue-soft)}
-    .quick-btn,.counter-actions button,.mini-btn{min-height:41px;font-size:15px}
-    .mini-btn{width:43px;font-size:22px}
-    .setting-note,.reconcile small,.stat-card .k,.input-label,.counter .name{font-size:13px}
-    .setting-note{color:#53657b}
-    .action-main.good{background:#087944}.action-main.warn{background:#ffcb72;color:#673700}
-    .action-main{box-shadow:none}
-    .record-target{text-align:left}.record-target:hover{border-color:var(--blue)}
-    .toast{max-width:95%;white-space:normal;width:max-content}
-    .toast.show{pointer-events:auto}.toast button{min-height:38px}
-    .toast:not(.show){visibility:hidden}
-    @media(max-width:400px){
-      .topbar{padding-inline:10px}.topbar-row,.top-actions{gap:5px}
-      .brand{padding-left:0}.brand:before{display:none}
-      .brand-title{font-size:17px}.input-card,.counter{padding:6px}
-      .hero-stat{padding:7px}.hero-stat .k{font-size:11px}
-      .content{padding-inline:10px}.action-grid{grid-template-columns:46px 1fr 46px;gap:6px}
-
+    @media(max-width:350px){
+      .number-control input,.counter .number-control input{font-size:18px}
+      .sheet-content{padding-inline:12px}
+      .pair-grid,.anomaly-grid{gap:8px}
+    }
+    @media(min-width:600px){
+      :root{--gap:22px}
+      .anomaly-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+      .hero{padding:24px}
+      .target-card,#setupView{padding-inline:24px;padding-bottom:24px}
+      .target-card{padding-top:24px}
+      .hero-grid b{font-size:20px}
+      .setup .scope{right:10%}
+      .sheet{bottom:auto;top:50%;transform:translateY(-44%);border-radius:22px}
+      .sheet.open{transform:translateY(-50%)}
     }
     @media(min-width:940px){
-      .topbar-row,.content{max-width:1090px}
-      .content{display:grid;grid-template-columns:40% 1fr;gap:18px 28px;align-content:start;padding-top:32px}
-      .hero{grid-row:1/3;align-self:start;position:sticky;top:0;padding:25px}
-      .hero-grid{margin:26px 0}.segmented{margin:0}
-      .content>section:not(.hero){grid-column:2;min-width:0}
-      .action-grid{max-width:594px;margin-right:calc((100% - min(1062px,100%)) / 2)}
+      :root{--page:1060px;--gap:24px}
+      .topbar{padding-block:14px}
+      h1{font-size:22px;gap:12px}.logo{width:40px;height:40px}
+      .save-pill{font-size:14px}
+      .content{display:grid;grid-template-columns:minmax(0,406px) minmax(0,630px);justify-content:center;gap:24px;align-items:start;align-content:start;padding-top:36px}
+      .overview,.workspace{width:100%;margin:0}
+      .overview{position:sticky;top:0}
+      .setup .workspace,.segmented{margin-top:0}
+      .setup .hero{padding:30px 28px 248px}
+      .setup .overview{position:static}
+      .setup .scope{width:274px;top:auto;bottom:-45px;right:calc(50% - 137px);transform:none}
+      .setup #intro h2{font-size:32px;margin:8px 0}
+      .setup #intro p{font-size:16px}.setup #intro br{display:none}
+      #introSummary{margin:16px 0 0;padding:18px 24px;background:white;border:1px solid var(--line)}
+      #introSummary strong{font-size:21px}
+      #setupView{padding:6px 30px 28px}
+      .setting-row{padding-block:21px}
+      .wave-strip{margin-top:12px}
+      .action-grid{padding-left:min(430px,calc(100% - 630px))}
+      .hero-grid>div{display:flex;flex-direction:column-reverse}
+      .hero-grid b{margin:0;font-size:24px}
+      .hero-number{margin:12px 0 18px}.hero-grid{margin-top:24px}
+    }
+    @media(max-height:500px){
+      .topbar,.bottom-action{padding-block:4px}
+      .action-main{min-height:44px}
+      .sheet{max-height:100dvh}
+      .sheet-head,.sheet-foot{padding-block:4px}
+    }
+    @media(hover:hover){
+      button:hover:not(:disabled){filter:brightness(.95)}
+      .record-target:hover,.target-list button:hover{border-color:var(--blue)}
     }
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+    @media(max-width:939px){
+      .setup .overview,.setup .workspace,.setup #setupView{display:contents}
+      .setup{display:flex;flex-direction:column}
+      .setup>*:not(.overview,.workspace),.setup .hero,.setup #setupFields,.setup #introSummary,
+      .setup #startWave,.setup #restoreBackup{flex:none;width:100%;max-width:var(--page);margin-inline:auto}
+      .setup #setupFields{
+        margin-top:var(--gap);background:white;border:1px solid var(--line);
+        border-bottom:none;border-radius:18px 18px 0 0;padding:0 16px;
+      }
+      .setup #introSummary{
+        order:1;background:#f8faff;border:1px solid var(--line);border-radius:0 0 18px 18px;
+        padding:12px 16px;margin-bottom:var(--gap);
+      }
+      .setup #startWave{order:2}
+      .setup #restoreBackup{order:3}
+    }
   </style>
 </head>
 
@@ -439,67 +356,88 @@
 <div class="app">
   <header class="topbar">
     <div class="topbar-row">
-      <div class="brand">
-        <div class="brand-title">靶場數據追蹤</div>
-        <div class="brand-sub">V2.2 ・ 本機紀錄</div>
-      </div>
+      <h1><svg class="logo" aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="white" stroke-width="2.4">
+        <rect width="40" height="40" rx="12" fill="#155BE4" stroke="none"/>
+        <circle cx="20" cy="20" r="11"/><path stroke-linecap="round" d="M20 6v6m0 16v6M6 20h6m16 0h6"/>
+        <circle cx="20" cy="20" r="3.5" fill="white" stroke="none"/>
+      </svg>靶場數據追蹤</h1>
       <div class="top-actions">
-        <div class="save-pill"><span class="save-dot"></span><span id="saveText">已儲存</span></div>
-        <button class="icon-btn" id="settingsBtn" aria-label="設定">⚙︎</button>
+        <div class="save-pill" role="status"><span class="save-dot"></span><span id="saveText">已儲存</span></div>
+        <button class="icon-btn" id="settingsBtn" aria-label="設定">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9.4 4.3.6-2h4l.6 2 2.3 1.3 2.1-.4 2 3.5-1.5 1.6v3.4l1.5 1.6-2 3.5-2.1-.4-2.3 1.3-.6 2h-4l-.6-2-2.3-1.3-2.1.4-2-3.5 1.5-1.6v-3.4L3 8.7l2-3.5 2.1.4z"/><circle cx="12" cy="12" r="3.4"/></svg>
+        </button>
       </div>
     </div>
   </header>
 
   <main class="content" id="content">
-    <section class="hero">
-      <div class="hero-top">
-        <div>
-          <div class="hero-label">剩餘彈藥</div>
-          <div class="hero-number mono"><strong id="remainingShots">0</strong><span>發</span></div>
+    <div class="overview">
+      <section class="hero">
+        <svg class="scope" viewBox="-120 -120 240 240" aria-hidden="true" fill="none">
+          <g stroke="#72baff">
+            <circle r="111" stroke-opacity=".35" stroke-dasharray="1 5.46" stroke-width="6"/>
+            <circle r="103" stroke-opacity=".45"/>
+            <circle r="84" stroke-opacity=".55"/>
+            <circle r="65" stroke-opacity=".8"/>
+            <circle r="46" fill="#2a80ff" fill-opacity=".28"/>
+            <circle r="27" fill="#2981ff" fill-opacity=".55" stroke="#a5dfff"/>
+            <path d="M-119 0h238M0-119v238" stroke-opacity=".6"/>
+            <path d="M-119 0h37M82 0h37M0-119v37M0 82v37" stroke="#c9ebff" stroke-width="2"/>
+          </g>
+          <circle r="9" fill="#69ebff"/>
+          <g fill="#fff" stroke="#174684" stroke-width="1.5">
+            <circle cx="-26" cy="-27" r="5"/><circle cx="-10" cy="-15" r="5"/><circle cx="16" cy="14" r="5"/>
+          </g>
+        </svg>
+        <div id="intro">
+          <div class="eyebrow">RANGE LOG <span>/</span> 01</div>
+          <h2>準備第一波</h2>
+          <p>輸入領取發數，確認靶位<br>與每靶送出數。</p>
         </div>
-        <div class="hero-badge" id="globalStatusBadge">● 帳目正常</div>
+        <div id="balance" hidden>
+          <div class="hero-top">
+            <div class="hero-label">剩餘彈藥</div>
+            <span class="hero-badge" id="globalStatusBadge"></span>
+          </div>
+          <div class="hero-number"><span id="usage"></span><strong id="remainingShots">0</strong> <span id="totalShots"></span></div>
+          <div class="progress-track"><div id="progressBar"></div></div>
+          <div class="hero-grid">
+            <div>已消耗 <b id="heroConsumed"></b></div>
+            <div>剩餘整波 <b id="heroWaves"></b></div>
+            <div>異常彈藥 <b id="heroAnomaly"></b></div>
+          </div>
+        </div>
+      </section>
+      <div id="introSummary" class="card">
+        <div class="summary-row"><span>每波送出</span><strong id="waveSize"></strong></div>
+        <div class="summary-row"><span>可用完整波次</span><strong id="waveEstimate"></strong></div>
       </div>
+      <button id="restoreBackup" class="text-btn">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></svg>匯入 JSON 備份
+      </button>
+    </div>
 
-      <div class="hero-grid">
-        <div class="hero-stat">
-          <div class="v mono" id="heroConsumed">0</div>
-          <div class="k">已消耗</div>
-        </div>
-        <div class="hero-stat">
-          <div class="v mono" id="heroWaves">0</div>
-          <div class="k">剩餘完整波次</div>
-        </div>
-        <div class="hero-stat">
-          <div class="v mono" id="heroAnomaly">0</div>
-          <div class="k">異常彈藥</div>
-        </div>
-      </div>
-
-      <div class="progress-wrap">
-        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
-        <div class="progress-caption">
-          <span>使用進度</span>
-          <span class="mono" id="progressText">0%</span>
-        </div>
-      </div>
-    </section>
-
-    <nav class="segmented" aria-label="功能分頁">
-      <button class="seg-btn active" data-view="operate">操作</button>
-      <button class="seg-btn" data-view="records">紀錄</button>
-      <button class="seg-btn" data-view="stats">統計</button>
-    </nav>
-
-    <section id="operateView"></section>
-    <section id="recordsView" hidden></section>
-    <section id="statsView" hidden></section>
+    <div class="workspace">
+      <nav class="segmented" aria-label="功能分頁">
+        <button class="seg-btn active" data-view="operate"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>登記</button>
+        <button class="seg-btn" data-view="records"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2"/></svg>紀錄</button>
+        <button class="seg-btn" data-view="stats"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10m8 10V4m8 16v-6" stroke-width="3"/></svg>統計</button>
+      </nav>
+      <section id="setupView" class="card">
+        <div id="setupFields"></div>
+        <button class="primary-btn" id="startWave">＋ 新增第一波</button>
+      </section>
+      <section id="operateView" hidden></section>
+      <section id="recordsView" hidden></section>
+      <section id="statsView" hidden></section>
+    </div>
   </main>
 
-  <div class="bottom-action" id="bottomAction">
+  <div class="bottom-action" id="bottomAction" hidden>
     <div class="action-grid">
-      <button class="action-square" id="prevTargetBtn" aria-label="上一靶">‹</button>
-      <button class="action-main" id="mainActionBtn">＋ 新增第一波</button>
-      <button class="action-square" id="nextTargetBtn" aria-label="下一靶">›</button>
+      <button class="action-square" id="prevTargetBtn" aria-label="上一靶"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <button class="action-main" id="mainActionBtn"></button>
+      <button class="action-square" id="nextTargetBtn" aria-label="下一靶"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
   </div>
 </div>
@@ -507,46 +445,57 @@
 <!-- Settings Sheet -->
 <div class="sheet-backdrop" id="sheetBackdrop"></div>
 <section inert aria-label="基礎設定" class="sheet" id="settingsSheet" aria-modal="true" role="dialog">
-  <div class="grabber"></div>
   <div class="sheet-head">
     <div class="sheet-title">基礎設定</div>
-    <button class="sheet-close" aria-label="關閉設定" id="closeSettings">×</button>
+    <button class="icon-btn" aria-label="關閉設定" id="closeSettings">×</button>
   </div>
-
-  <div class="setting-card">
-    <div class="setting-label">總領取發數</div>
-    <input class="setting-input mono" type="text" inputmode="numeric" min="0" aria-label="總領取發數" id="globalReceivedInput" placeholder="0">
-    <div class="setting-note">這是整場勤務可使用的總彈藥基準。</div>
-  </div>
-
-  <div class="setting-card">
-    <div class="setting-label">靶位數量</div>
-    <div class="stepper">
-      <button aria-label="減少靶位" id="targetMinus">−</button>
-      <input class="setting-input mono" type="number" aria-label="靶位數量" id="targetCountInput" readonly>
-      <button aria-label="增加靶位" id="targetPlus">＋</button>
+  <div class="sheet-content">
+    <div id="settingsFields">
+      <div id="fieldGroup">
+        <div class="setting-row">
+          <label class="setting-label" for="globalReceivedInput">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>總領取發數
+          </label>
+          <div class="received">
+            <input type="text" inputmode="numeric" enterkeyhint="done" id="globalReceivedInput" placeholder="輸入發數" autocomplete="off"><span>發</span>
+          </div>
+          <div class="increments">
+            <button data-add="50">＋50</button><button data-add="100">＋100</button>
+            <button data-add="500">＋500</button><button id="clearReceived">清除</button>
+          </div>
+        </div>
+        <div class="setting-row step-row">
+          <span class="setting-label"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>靶位數量</span>
+          <div class="stepper">
+            <button aria-label="減少靶位" id="targetMinus">−</button>
+            <output aria-label="靶位數量" id="targetCountInput"></output>
+            <button aria-label="增加靶位" id="targetPlus">＋</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-head">
+            <span class="setting-label"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 17h16"/><circle cx="9" cy="6" r="3" fill="white"/><circle cx="15" cy="17" r="3" fill="white"/></svg>每靶預設送出</span>
+            <button id="applyAll" class="text-btn">全部同靶 1</button>
+          </div>
+          <div class="expected-grid" id="expectedGrid"></div>
+        </div>
+      </div>
     </div>
-    <div class="setting-note">靶位與預設發數只套用至新波次。既有紀錄會保留。</div>
-  </div>
-
-  <div class="setting-card">
-    <div class="setting-label">每靶預設送出發數</div>
-    <div class="expected-grid" id="expectedGrid"></div>
-  </div>
-
-  <div class="setting-card">
-    <div class="setting-label">資料管理</div>
-    <div class="sheet-actions">
-      <button class="secondary-btn" id="exportJsonBtn">匯出 JSON</button>
-      <button class="secondary-btn" id="exportCsvBtn">匯出 CSV</button>
-      <button class="secondary-btn" id="importBtn">匯入備份</button>
-      <button class="danger-btn" id="resetBtn">重置紀錄</button>
+    <p class="setting-note">靶位與預設發數只套用至新波次，既有紀錄會保留。</p>
+    <div class="setting-row">
+      <div class="setting-label">資料管理</div>
+      <div class="sheet-actions">
+        <button class="secondary-btn" id="exportJsonBtn">匯出 JSON</button>
+        <button class="secondary-btn" id="exportCsvBtn">匯出 CSV</button>
+        <button class="secondary-btn" id="importBtn">匯入備份</button>
+        <button class="danger-btn" id="resetBtn">重置紀錄</button>
+      </div>
+      <p class="setting-note">V2.3 · 資料只儲存在本機。換裝置或清除瀏覽器資料前，請先匯出 JSON 備份。</p>
     </div>
-    <input type="file" accept=".json,application/json" id="importFile" hidden>
   </div>
-
-  <button class="primary-btn" id="doneSettings" style="width:100%;margin-top:2px">完成設定</button>
+  <div class="sheet-foot"><button class="primary-btn" id="doneSettings">完成設定</button></div>
 </section>
+<input type="file" accept=".json,application/json" id="importFile" hidden>
 
 <!-- Alert -->
 <div inert role="alertdialog" aria-modal="true" aria-labelledby="alertTitle" aria-describedby="alertMsg" class="alert-wrap" id="alertWrap">
@@ -601,7 +550,6 @@
     heroAnomaly: $("#heroAnomaly"),
     globalStatusBadge: $("#globalStatusBadge"),
     progressBar: $("#progressBar"),
-    progressText: $("#progressText"),
     saveText: $("#saveText"),
     operateView: $("#operateView"),
     recordsView: $("#recordsView"),
@@ -673,8 +621,10 @@
     const legacy = data.version !== 2;
     const targetCount = count(data.targetCount);
     validate(targetCount >= 1 && targetCount <= MAX_TARGETS);
-    validate(Array.isArray(data.expectedShots) && data.expectedShots.length === targetCount);
-    const expectedShots = data.expectedShots.map(count);
+    // V1 縮減靶位時會保留多餘的預設值，未填的數量會存成空字串。
+    validate(Array.isArray(data.expectedShots) && data.expectedShots.length >= targetCount &&
+      data.expectedShots.length <= (legacy ? MAX_TARGETS : targetCount));
+    const expectedShots = data.expectedShots.slice(0,targetCount).map(count);
     const ids = new Set();
     const waves = data.waves.map((w,i) => {
       validate(Array.isArray(w.targets) && w.targets.length >= 1 && w.targets.length <= MAX_TARGETS);
@@ -685,7 +635,9 @@
         const target = {};
         for(const key of fields){
           if(key === "missingCases" && t[key] === undefined){ target[key] = 0; continue; }
-          target[key] = count(legacy && !["sent","recv"].includes(key) ? t[key] ?? 0 : t[key]);
+          let value = t[key];
+          if(legacy && (value === "" || (value == null && !["sent","recv"].includes(key)))) value = 0;
+          target[key] = count(value);
         }
         validate(t.caseNote === undefined || (typeof t.caseNote === "string" && t.caseNote.length <= 200));
         target.caseNote = t.caseNote ?? "";
@@ -708,6 +660,13 @@
   }
 
   function loadState(){
+    window.addEventListener("storage", event => {
+      if(event.key !== STORAGE_KEY && event.key !== null) return;
+      if(event.storageArea !== localStorage || localStorage.getItem(STORAGE_KEY) === stored) return;
+      locked = true;
+      saveStatus("已暫停儲存",true);
+      showToast("其他分頁已更新紀錄，請先匯出本頁備份再重新載入", "", null, 5000);
+    });
     try {
       stored = localStorage.getItem(STORAGE_KEY);
       const raw = stored ?? localStorage.getItem(OLD_STORAGE_KEY);
@@ -720,26 +679,34 @@
     }
   }
 
-  function saveNow(){
-    clearTimeout(saveTimer);
-    if(!dirty) return;
+  function persist(candidate, importing=false){
     try {
-      if(locked || localStorage.getItem(STORAGE_KEY) !== stored) {
+      // 匯入可修復無法解析的舊紀錄，但不可覆蓋其他分頁的變更。
+      if((locked && !importing) || localStorage.getItem(STORAGE_KEY) !== stored) {
         locked = true;
         saveStatus("未儲存",true);
-        showToast("為保護原資料，請匯出備份後重新載入");
-        return;
+        showToast((importing ? "匯入失敗，" : "") + "請先匯出本頁備份再重新載入", "", null, 5000);
+        return false;
       }
-      state.updatedAt = Date.now();
-      const raw = JSON.stringify(state);
+      candidate.updatedAt = Date.now();
+      const raw = JSON.stringify(candidate);
       localStorage.setItem(STORAGE_KEY,raw);
+      clearTimeout(saveTimer);
       stored = raw;
+      locked = false;
       dirty = false;
       saveStatus("已儲存");
+      return true;
     } catch {
-      saveStatus("未儲存",true);
-      showToast("本機儲存失敗，請匯出 JSON 備份");
+      if(dirty) saveStatus("未儲存",true);
+      showToast(importing ? "匯入失敗，無法儲存備份。原紀錄已保留。" : "本機儲存失敗，請匯出 JSON 備份", "", null, 5000);
+      return false;
     }
+  }
+
+  function saveNow(){
+    clearTimeout(saveTimer);
+    return dirty ? persist(state) : !locked;
   }
 
   function scheduleSave(){
@@ -751,8 +718,9 @@
 
   function commit(){
     dirty = true;
-    saveNow();
+    const saved = saveNow();
     renderAll();
+    return saved;
   }
 
   function isEmpty(t){
@@ -764,32 +732,29 @@
   }
 
   function getTargetDiff(t){
-    return num(t.sent) - num(t.recv) - num(t.unfired) - num(t.misfires) - num(t.deformed) - t.missingCases;
+    return t.sent - t.recv - t.unfired - t.misfires - t.deformed - t.missingCases;
   }
 
   function getStats(){
     const s = {
       sent:0, recv:0, unfired:0, misfires:0, deformed:0, missingCases:0,
-      mismatch:0, mismatchTargets:0
+      excessUnfired:0, mismatchTargets:0
     };
 
     state.waves.forEach(w => w.targets.forEach(t => {
-      s.sent += num(t.sent);
-      s.recv += num(t.recv);
-      s.unfired += num(t.unfired);
-      s.misfires += num(t.misfires);
-      s.deformed += num(t.deformed);
+      s.sent += t.sent;
+      s.recv += t.recv;
+      s.unfired += t.unfired;
+      s.misfires += t.misfires;
+      s.deformed += t.deformed;
       s.missingCases += t.missingCases;
 
-      const d = getTargetDiff(t);
-      if(pending(t)){
-        s.mismatch += Math.abs(d);
-        s.mismatchTargets += 1;
-      }
+      s.excessUnfired += Math.max(0,t.unfired - t.sent);
+      if(pending(t)) s.mismatchTargets++;
     }));
 
-    // 保留舊版「實際消耗」邏輯：送出 - 未擊發
-    s.consumed = s.sent - s.unfired;
+    // 登記有誤時，不讓單靶未擊發數超過送出數而增加庫存。
+    s.consumed = s.sent - s.unfired + s.excessUnfired;
     s.remaining = state.globalReceived - s.consumed;
     s.anomaly = s.unfired + s.misfires + s.deformed;
 
@@ -803,6 +768,7 @@
   function getGlobalStatus(stats){
     if(!state.globalReceived) return {type:"warning",text:"尚未設定領取數"};
     if(stats.remaining < 0) return {type:"danger", text:"● 剩餘為負"};
+    if(stats.excessUnfired) return {type:"danger",text:"未擊發超過送出"};
     if(stats.mismatchTargets > 0) return {type:"warning", text:`● ${stats.mismatchTargets} 靶待核對`};
     return {type:"ok", text:"● 帳目正常"};
   }
@@ -828,7 +794,12 @@
       pct = clamp(Math.round((s.consumed / state.globalReceived) * 100), 0, 100);
     }
     els.progressBar.style.width = pct + "%";
-    els.progressText.textContent = pct + "%";
+    $("#totalShots").textContent = `/ ${state.globalReceived} 發`;
+    $("#usage").textContent = `已用 ${pct}%`;
+    const perWave = state.expectedShots.reduce((a,b) => a+b,0);
+    $("#waveSize").textContent = perWave + " 發";
+    $("#waveEstimate").textContent = state.globalReceived && perWave ? s.fullWaves + " 波" : "—";
+    $("#applyAll").disabled = state.expectedShots.every(n => n === state.expectedShots[0]);
   }
 
   function currentWave(){
@@ -850,211 +821,157 @@
       return {cls:"", text:"數量相符", message:"送出、回收與異常彈藥已完成核對。"};
     }
     if(d > 0){
-      return {cls:"warn", text:`差 ${d} 發`, message:`還有 ${d} 發尚未歸類，請核對回收數及下方各項。`};
+      return {cls:"warn", text:`差 ${d} 發`, message:"請核對回收彈殼數，並在下方登記差異。"};
     }
     return {cls:"bad", text:`多 ${Math.abs(d)} 發`, message:`目前登記數比送出數多 ${Math.abs(d)} 發，請檢查輸入。`};
   }
 
-  function renderOperate(){
-    const w = currentWave();
+  const labels = {sent:"送出", recv:"回收彈殼", unfired:"未擊發", misfires:"不發彈", deformed:"變形彈", missingCases:"彈殼短少"};
 
-    if(!w){
-      els.operateView.innerHTML = `
-        <div class="card empty">
-          <svg aria-hidden="true" width="68" height="68" viewBox="0 0 68 68" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="34" cy="34" r="27" opacity=".25"/><circle cx="34" cy="34" r="17"/>
-            <path d="M34 1v12m0 42v12M1 34h12m42 0h12"/><circle cx="34" cy="34" r="5" fill="currentColor"/>
-          </svg>
-          <div class="empty-title">${state.globalReceived ? "準備開始第一波" : "設定本次靶場紀錄"}</div>
-          <p>${state.globalReceived ? `共 ${state.targetCount} 個靶位，每波預設送出 ${state.expectedShots.reduce((a,b)=>a+b,0)} 發。按下方「新增第一波」開始登記。` : "先輸入總領取發數，再確認靶位數量與每靶預設發數。"}</p>
-          <button class="${state.globalReceived ? "secondary-btn" : "primary-btn"}" data-open-settings>${state.globalReceived ? "調整設定" : "開始設定"}</button>
-        </div>`;
-      bindOperateEvents();
-      return;
-    }
-
-    const t = currentTarget();
-    const st = targetStatus(t);
-    const diff = getTargetDiff(t);
-    const showAnomaly = diff !== 0 || num(t.unfired)+num(t.misfires)+num(t.deformed) + t.missingCases > 0 || !!t.caseNote;
-
-    els.operateView.innerHTML = `
-      <div class="wave-strip">
-        <div class="wave-title"><strong>第 ${w.id} 波</strong>　靶位 ${state.activeTargetIndex+1} / ${w.targets.length}</div>
-        <div class="mini-nav">
-          <button class="mini-btn" aria-label="上一波" data-prev-wave ${state.activeWaveIndex===0 ? "disabled":""}>‹</button>
-          <button class="mini-btn" aria-label="下一波" data-next-wave ${state.activeWaveIndex===state.waves.length-1 ? "disabled":""}>›</button>
-        </div>
-      </div>
-
-      <div class="card target-card">
-        <div class="target-head">
-          <div>
-            <div class="target-kicker">CURRENT TARGET</div>
-            <div class="target-title">靶位 ${state.activeTargetIndex+1}</div>
-          </div>
-          <div class="target-status ${st.cls}">${st.text}</div>
-        </div>
-
-        <div class="pair-grid">
-          <div class="input-card">
-            <div class="input-label">送出</div>
-            <input class="big-input mono" aria-label="送出" id="sentInput" type="text" inputmode="numeric" min="0" value="${num(t.sent)}">
-            <div class="quick-row">
-              <button class="quick-btn" data-set-sent="${t.expected}">預設 ${t.expected}</button>
-              <button class="quick-btn" data-adjust="sent:-1">−1</button>
-              <button class="quick-btn" data-adjust="sent:1">+1</button>
-            </div>
-          </div>
-
-          <div class="input-card">
-            <div class="input-label">回收彈殼</div>
-            <input class="big-input recv mono" aria-label="回收彈殼" id="recvInput" type="text" inputmode="numeric" min="0" value="${num(t.recv)}">
-            <div class="quick-row">
-              <button class="quick-btn" data-copy-sent>同送出</button>
-              <button class="quick-btn" data-adjust="recv:-1">−1</button>
-              <button class="quick-btn" data-adjust="recv:1">+1</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="reconcile ${st.cls==="warn" ? "warn" : st.cls==="bad" ? "bad" : ""}">
-          <div class="reconcile-icon">${st.cls==="bad" ? "⛔" : st.cls==="warn" ? "⚠️" : "✓"}</div>
-          <div>${st.text}<small>${st.message}</small></div>
-        </div>
-
-        <div class="anomaly" ${showAnomaly ? "" : "hidden"}>
-          <div class="anomaly-title">${diff === 0 ? "差異紀錄" : "請核對差異項目"}</div>
-          <div class="anomaly-grid">
-            ${counterHTML("unfired","未擊發",num(t.unfired))}
-            ${counterHTML("misfires","不發彈",num(t.misfires))}
-            ${counterHTML("deformed","變形彈",num(t.deformed))}
-            ${counterHTML("missingCases","彈殼短少",t.missingCases)}
-          </div>
-          <label class="case-note" ${t.missingCases || t.caseNote ? "" : "hidden"}>彈殼短少備註（選填）
-            <input id="caseNote" maxlength="200" placeholder="原因或處理情形">
-          </label>
-        </div>
-      </div>
-
-      <div class="hint-card">
-        <strong>智慧提示：</strong>
-        ${getSmartHint(t)}
-      </div>
-    `;
-
-    const note = $("#caseNote");
-    note.value = t.caseNote;
-    note.addEventListener("input", () => {
-      t.caseNote = note.value;
-      scheduleSave();
-    });
-    bindOperateEvents();
-  }
-
-  function counterHTML(field, label, value){
+  function numberControl(field,t){
+    const label = labels[field];
+    const main = field === "sent" || field === "recv";
+    const attr = main ? "data-adjust" : "data-counter";
     return `
-      <div class="counter ${field === "missingCases" ? "shortage" : ""}">
-        <div class="name">${label}</div>
-        <div class="value mono">${value}</div>
-        <div class="counter-actions">
-          <button aria-label="減少${label}" data-counter="${field}:-1">−</button>
-          <button aria-label="增加${label}" data-counter="${field}:1">＋</button>
+      <div class="${main ? "input-card" : "counter"} ${field==="missingCases" ? "shortage" : ""}">
+        <label class="${main ? "input-label" : "name"}" for="${field}Input">${label}</label>
+        <div class="number-control">
+          <button aria-label="減少${label}" ${attr}="${field}:-1">−</button>
+          <input id="${field}Input" data-field="${field}" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="${t[field]}">
+          <button aria-label="增加${label}" ${attr}="${field}:1">＋</button>
         </div>
+        ${field === "sent" ? `<button class="quick-btn" data-set-sent>預設 ${t.expected} 發</button>` : ""}
+        ${field === "recv" ? '<button class="quick-btn" data-copy-sent></button>' : ""}
       </div>`;
   }
 
-  function getSmartHint(t){
-    const d = getTargetDiff(t);
-    const s = getStats();
+  function renderOperate(){
+    const w = currentWave();
+    const t = currentTarget();
+    els.operateView.innerHTML = `
+      <div class="wave-strip">
+        ${state.waves.length===1 ? `<strong>第 ${w.id} 波</strong>` : `
+        <select aria-label="切換波次">
+          ${state.waves.map((wave,i) => `<option value="${i}" ${wave===w ? "selected" : ""}>第 ${wave.id} 波</option>`).join("")}
+        </select>`}
+        <div class="target-list" role="group" aria-label="切換靶位">
+          ${w.targets.map((target,i) => `<button data-target="${i}" aria-pressed="${i===state.activeTargetIndex}">靶位 ${i+1}</button>`).join("")}
+        </div>
+      </div>
+      <div class="card target-card">
+        <div class="pair-grid">${numberControl("sent",t)}${numberControl("recv",t)}</div>
+        <div class="reconcile" role="status"><strong></strong><small></small></div>
+        <div class="anomaly">
+          <div class="anomaly-grid">${fields.slice(2).map(field => numberControl(field,t)).join("")}</div>
+          <label class="case-note">彈殼短少備註（選填）
+            <input id="caseNote" maxlength="200" placeholder="原因或處理情形" enterkeyhint="done">
+          </label>
+        </div>
+      </div>
+      <p class="hint-card"></p>`;
 
-    if(state.globalReceived <= 0) return "尚未設定總領取發數，右上角 ⚙︎ 設定後才能正確計算剩餘彈藥。";
-    if(s.remaining < 0) return "總送出已超過目前可用彈藥，請立即核對總領取發數或本波送出數。";
-    if(isEmpty(t)) return t.skipped ? "本靶已標記未使用。" : "請輸入送出數，或按下方按鈕標記本靶未使用。";
-    if(d < 0) return "登記數大於送出數，優先檢查回收彈殼與異常彈藥是否重複輸入。";
-    if(d > 0) return `目前還差 ${d} 發。若確定沒有異常彈藥，請重新檢查回收彈殼數。`;
-    if(t.missingCases) return "短少已列入統計，不會重複扣除剩餘彈藥。";
-    if(s.fullWaves === 0 && s.remaining > 0) return `目前剩 ${s.remaining} 發，不足下一個完整波次。`;
-    return "本靶數量已相符。可至「紀錄」查看各靶明細。";
+    const list = $(".target-list");
+    w.targets.forEach((target,i) => updateTargetButton(target,i));
+    const selected = $('[aria-pressed="true"]',list);
+    list.scrollLeft = selected.offsetLeft - list.firstElementChild.offsetLeft - (list.clientWidth - selected.offsetWidth)/2;
+    $("#caseNote").value = t.caseNote;
+    refreshControls();
+  }
+
+  function updateTargetButton(t,i){
+    const st = targetStatus(t);
+    const btn = $(`[data-target="${i}"]`);
+    btn.className = t.skipped ? "skipped" : t.missingCases ? "bad" : st.cls;
+    btn.setAttribute("aria-label",`靶位 ${i+1}，${st.text}`);
+  }
+
+  function expectedReturn(t){
+    return Math.max(0,t.recv + getTargetDiff(t));
+  }
+
+  function refreshControls(){
+    const t = currentTarget();
+    const st = targetStatus(t);
+    const box = $(".reconcile");
+    box.className = "reconcile " + st.cls;
+    $("strong",box).textContent = st.text;
+    $("small",box).textContent = t.unfired > t.sent ?
+      "未擊發數超過送出數，本靶暫以消耗 0 發計算，請修正。" : st.message;
+    const copy = $("[data-copy-sent]");
+    const fill = expectedReturn(t);
+    const canFill = fill > 0 && fill !== t.recv && (t.recv > 0 || fill !== t.sent);
+    copy.textContent = canFill ? `回收 ${fill} 枚` : "手動輸入";
+    copy.dataset.copySent = canFill ? "fill" : "edit";
+    $(".case-note").hidden = !t.missingCases && !t.caseNote;
+    $(".hint-card").textContent = t.missingCases ? "找回彈殼後，請同步更新回收數與短少數。" :
+      "可直接點數字修改，或使用 ＋、− 微調。";
+    for(const field of fields){
+      const input = $("#"+field+"Input");
+      input.previousElementSibling.disabled = !t[field];
+      input.nextElementSibling.disabled = t[field] >= 999999999;
+      input.style.fontSize = String(t[field]).length > 2 ? "16px" : "";
+      input.parentElement.classList.toggle("expanded",t[field] >= 1000);
+    }
   }
 
   function bindOperateEvents(){
-    $("[data-open-settings]", els.operateView)?.addEventListener("click", openSettings);
-    $("[data-prev-wave]", els.operateView)?.addEventListener("click", () => {
-      state.activeWaveIndex = clamp(state.activeWaveIndex-1,0,state.waves.length-1);
-      state.activeTargetIndex = 0;
-      scheduleSave(); renderAll();
+    const view = els.operateView;
+    view.addEventListener("input", e => {
+      if(e.target.id === "caseNote"){
+        currentTarget().caseNote = e.target.value;
+        scheduleSave();
+      }else if(e.target.dataset.field){
+        updateField(e.target.dataset.field,e.target.value,false);
+      }
     });
-    $("[data-next-wave]", els.operateView)?.addEventListener("click", () => {
-      state.activeWaveIndex = clamp(state.activeWaveIndex+1,0,state.waves.length-1);
-      state.activeTargetIndex = 0;
-      scheduleSave(); renderAll();
+    view.addEventListener("change",e => {
+      if(e.target.matches("select")) goTarget(Number(e.target.value),0);
     });
-
-    const sent = $("#sentInput", els.operateView);
-    const recv = $("#recvInput", els.operateView);
-
-    for(const [field,input] of Object.entries({sent,recv})){
-      input?.addEventListener("input", () => updateField(field,input.value,false));
-    }
-
-    $$("[data-adjust]", els.operateView).forEach(btn => btn.addEventListener("click", () => {
-      const [field,delta] = btn.dataset.adjust.split(":");
-      adjustField(field, parseInt(delta));
-    }));
-
-    $("[data-set-sent]", els.operateView)?.addEventListener("click", e => {
-      updateField("sent", e.currentTarget.dataset.setSent);
-      $("#recvInput", els.operateView)?.focus();
-    });
-
-    $("[data-copy-sent]", els.operateView)?.addEventListener("click", () => {
+    view.addEventListener("click", e => {
+      const btn = e.target.closest("button");
+      if(!btn) return;
+      const data = btn.dataset;
+      if("target" in data) return goTarget(state.activeWaveIndex,Number(data.target));
+      if(data.copySent === "edit") return $("#recvInput").focus();
       const t = currentTarget();
-      updateField("recv", t.sent);
+      if("setSent" in data) return updateField("sent",t.expected);
+      if("copySent" in data) return updateField("recv",expectedReturn(t));
+      if(data.adjust || data.counter){
+        const [field,delta] = (data.adjust || data.counter).split(":");
+        updateField(field,t[field]+Number(delta));
+      }
     });
-
-    $$("[data-counter]", els.operateView).forEach(btn => btn.addEventListener("click", () => {
-      const [field,delta] = btn.dataset.counter.split(":");
-      adjustField(field, parseInt(delta));
-    }));
   }
 
-  function updateField(field, value, rerender=true){
+  function updateField(field,value,syncInput=true){
     const t = currentTarget();
-    if(!t) return;
-    t[field] = Math.min(999999999,num(value));
+    const next = Math.min(999999999,num(value));
+    if(syncInput){
+      const input = $("#"+field+"Input");
+      input.value = input.dataset.valid = String(next);
+    }
+    if(t[field] === next) return;
+    t[field] = next;
     t.skipped = false;
     scheduleSave();
-    if(rerender) return renderAll();
     renderHero();
     renderBottomAction();
-    const st = targetStatus(t);
-    const status = $(".target-status");
-    status.className = "target-status " + st.cls;
-    status.textContent = st.text;
-    const box = $(".reconcile");
-    box.className = "reconcile " + st.cls;
-    box.firstElementChild.textContent = st.cls ? "!" : "✓";
-    box.lastElementChild.firstChild.textContent = st.text;
-    $("small",box).textContent = st.message;
-    $(".anomaly").hidden = getTargetDiff(t) === 0 && !t.unfired && !t.misfires && !t.deformed && !t.missingCases && !t.caseNote;
-    $(".anomaly-title").textContent = getTargetDiff(t) ? "請核對差異項目" : "差異紀錄";
-    $(".hint-card").lastChild.textContent = getSmartHint(t);
+    updateTargetButton(t,state.activeTargetIndex);
+    refreshControls();
   }
 
-  function adjustField(field,delta){
-    updateField(field,currentTarget()[field]+delta);
-  }
+  let recordFilter = "all";
 
   function renderRecords(){
-    if(state.waves.length === 0){
-      els.recordsView.innerHTML = `<div class="card empty"><div class="empty-emoji">🧾</div><div class="empty-title">目前沒有紀錄</div><p>新增波次後，完整紀錄會自動整理在這裡。</p></div>`;
-      return;
-    }
-
+    const filters = {all:"全部", pending:"待核對", missing:"彈殼短少"};
+    const matches = t => recordFilter === "pending" ? pending(t) : recordFilter === "missing" ? t.missingCases > 0 : true;
     els.recordsView.innerHTML = `
+      <div class="filters" role="group" aria-label="篩選靶位">
+        ${Object.entries(filters).map(([key,label]) => `<button data-filter="${key}" aria-pressed="${recordFilter===key}">${label}</button>`).join("")}
+      </div>
       <div class="record-list">
         ${state.waves.map((w,wi) => {
+          if(!w.targets.some(matches)) return "";
           const missing = w.targets.reduce((sum,t)=>sum+t.missingCases,0);
           const badTargets = w.targets.filter(pending).length;
           return `
@@ -1067,7 +984,7 @@
                 <div class="record-status ${badTargets || missing ? "bad":""}">${[badTargets && `${badTargets} 靶待核對`,missing && `彈殼短少 ${missing} 枚`].filter(Boolean).join(" · ") || "✓ 全部相符"}</div>
               </div>
               <div class="record-targets">
-                ${w.targets.map((t,ti) => `
+                ${w.targets.map((t,ti) => !matches(t) ? "" : `
                   <button class="record-target" data-open-target="${wi}:${ti}">
                     <div class="record-target-top">
                       <span>靶位 ${ti+1}</span>
@@ -1075,19 +992,26 @@
                     </div>
                     <div class="record-target-values mono">
                       送 ${num(t.sent)} ・ 收 ${num(t.recv)}<br>
-                      未 ${num(t.unfired)} ・ 壞 ${num(t.misfires)} ・ 變 ${num(t.deformed)}
-                      ${t.missingCases ? `<br><strong class="shortage">彈殼短少 ${t.missingCases} 枚</strong>` : ""}
+                      ${t.unfired ? `未擊發 ${t.unfired} ` : ""}
+                      ${t.misfires ? `不發彈 ${t.misfires} ` : ""}
+                      ${t.deformed ? `變形彈 ${t.deformed}` : ""}
+                      ${t.missingCases ? `<strong class="shortage">彈殼短少 ${t.missingCases} 枚</strong>` : ""}
                       <div data-note="${wi}:${ti}"></div>
                     </div>
                   </button>
                 `).join("")}
               </div>
               <div class="record-actions">
-                <button class="danger-btn" data-delete-wave="${wi}">刪除本波</button>
+                ${recordFilter==="all" ? `<button class="danger-btn" data-delete-wave="${wi}">刪除本波</button>` : ""}
               </div>
             </div>`;
-        }).join("")}
+        }).reverse().join("") || '<div class="card empty">沒有符合條件的靶位</div>'}
       </div>`;
+
+    $$("[data-filter]").forEach(btn => btn.addEventListener("click", () => {
+      recordFilter = btn.dataset.filter;
+      renderRecords();
+    }));
 
     $$("[data-note]",els.recordsView).forEach(el => {
       const [wi,ti] = el.dataset.note.split(":");
@@ -1116,13 +1040,14 @@
             `<div class="summary-row"><span>第 ${w.id} 波 · 靶位 ${i+1}</span><strong class="shortage">${t.missingCases} 枚</strong></div>` : "").join("")).join("")}
         </div>
         ${statCard("總送出", s.sent, "發")}
-        ${statCard("總回收彈殼", s.recv, "發")}
+        ${statCard("總回收彈殼", s.recv, "枚")}
         ${statCard("未擊發", s.unfired, "發")}
         ${statCard("不發彈", s.misfires, "發")}
         ${statCard("變形彈", s.deformed, "發")}
         ${statCard("待核對靶位", s.mismatchTargets, "靶")}
 
         <div class="card stat-card wide">
+          ${s.excessUnfired ? '<p class="shortage">部分靶位未擊發數超過送出數，暫以該靶消耗 0 發計算。</p>' : ""}
           <div class="summary-row"><div class="k">實際消耗</div><div class="v mono">${s.consumed}</div></div>
           <div class="summary-row"><div class="k">剩餘彈藥</div><div class="v mono">${s.remaining}</div></div>
           <div class="summary-row"><div class="k">剩餘完整波次</div><div class="v mono">${s.fullWaves}${s.waveRemainder ? ` + ${s.waveRemainder} 發` : ""}</div></div>
@@ -1144,30 +1069,23 @@
   }
 
   function renderBottomAction(){
-    const show = state.view === "operate";
-    els.bottomAction.style.display = show && (state.waves.length || state.globalReceived) ? "block" : "none";
-    if(!show) return;
+    els.bottomAction.hidden = state.view !== "operate" || !currentWave();
+    if(els.bottomAction.hidden) return;
 
-    const hasWave = state.waves.length > 0;
-    els.prevTargetBtn.disabled = !hasWave || (state.activeWaveIndex===0 && state.activeTargetIndex===0);
-    els.nextTargetBtn.disabled = !hasWave || (state.activeWaveIndex===state.waves.length-1 && state.activeTargetIndex===currentWave().targets.length-1);
-
-    if(!hasWave){
-      els.mainActionBtn.className = "action-main";
-      els.mainActionBtn.textContent = "＋ 新增第一波";
-      return;
-    }
+    els.prevTargetBtn.disabled = state.activeWaveIndex===0 && state.activeTargetIndex===0;
+    els.nextTargetBtn.disabled = state.activeWaveIndex===state.waves.length-1 && state.activeTargetIndex===currentWave().targets.length-1;
 
     const t = currentTarget();
     const diff = getTargetDiff(t);
-
     const btn = els.mainActionBtn;
     btn.className = "action-main";
     if(isEmpty(t) && !t.skipped){
       btn.textContent = "標記本靶未使用";
+    }else if(diff > 0 && !t.recv && diff===t.sent){
+      btn.textContent = `全數回收 ${t.sent} 枚`;
     }else if(diff !== 0){
       btn.classList.add("warn");
-      btn.textContent = diff > 0 ? `還差 ${diff} 發・核對回收數` : `多 ${-diff} 發・檢查登記`;
+      btn.textContent = t.unfired > t.sent ? "修正未擊發數" : "修改回收數";
     }else{
       const wave = currentWave();
       const last = state.activeTargetIndex === wave.targets.length-1;
@@ -1178,16 +1096,28 @@
   }
 
   function renderViews(){
-    els.operateView.hidden = state.view !== "operate";
+    const setup = !currentWave();
+    if(setup) state.view = "operate";
+    $("#content").classList.toggle("setup",setup);
+    $("#intro").hidden = $("#introSummary").hidden = $("#restoreBackup").hidden = $("#setupView").hidden = !setup;
+    $(".segmented").hidden = $("#balance").hidden = setup;
+    els.operateView.hidden = setup || state.view !== "operate";
     els.recordsView.hidden = state.view !== "records";
     els.statsView.hidden = state.view !== "stats";
+    if(setup && !els.settingsSheet.classList.contains("open")){
+      $("#setupFields").append($("#fieldGroup"));
+      renderSettingsFields();
+    }
+    for(const view of [els.operateView,els.recordsView,els.statsView]){
+      if(view.hidden) view.replaceChildren();
+    }
 
     $$(".seg-btn").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.view === state.view);
       btn.setAttribute("aria-pressed",String(btn.dataset.view === state.view));
     });
 
-    if(state.view === "operate") renderOperate();
+    if(!els.operateView.hidden) renderOperate();
     if(state.view === "records") renderRecords();
     if(state.view === "stats") renderStats();
   }
@@ -1202,12 +1132,13 @@
     state.view = view;
     scheduleSave();
     renderAll();
-    $("#content").scrollTo({top:0,behavior:"smooth"});
+    $("#content").scrollTop = 0;
   }
 
   function addWave(){
     if(state.globalReceived <= 0){
-      openSettings();
+      if(currentWave()) openSettings();
+      els.globalReceivedInput.focus();
       showToast("請先設定總領取發數");
       return;
     }
@@ -1237,9 +1168,22 @@
     state.activeTargetIndex = 0;
     state.view = "operate";
     lastDeleted = null;
+    els.toast.classList.remove("show");
     commit();
-    requestAnimationFrame(() => $("#recvInput", els.operateView)?.focus());
-    showToast(`已新增第 ${id} 波`);
+    $("#content").scrollTop = 0;
+  }
+
+  function goTarget(wi,ti){
+    state.activeWaveIndex = wi;
+    state.activeTargetIndex = ti;
+    scheduleSave();
+    renderAll();
+    const content = $("#content");
+    const strip = $(".wave-strip");
+    const top = content.getBoundingClientRect().top + (parseFloat(getComputedStyle(content).scrollPaddingTop) || 0);
+    if(strip.getBoundingClientRect().top < top){
+      content.scrollTop += strip.getBoundingClientRect().top - top;
+    }
   }
 
   function moveTarget(dir){
@@ -1255,10 +1199,7 @@
       else ti = 0;
     }
 
-    state.activeWaveIndex = wi;
-    state.activeTargetIndex = ti;
-    scheduleSave();
-    renderAll();
+    goTarget(wi,ti);
   }
 
   function mainAction(){
@@ -1273,18 +1214,19 @@
       commit();
       return;
     }
+    if(t.sent && !t.recv && getTargetDiff(t) === t.sent){
+      updateField("recv",t.sent);
+      return;
+    }
     if(pending(t)){
-      $("#recvInput").focus();
-      $("#recvInput").select();
+      $(t.unfired > t.sent ? "#unfiredInput" : "#recvInput").focus();
       return;
     }
     const targets = currentWave().targets;
     if(state.activeTargetIndex < targets.length-1) return moveTarget(1);
     const missing = targets.findIndex(pending);
     if(missing >= 0){
-      state.activeTargetIndex = missing;
-      scheduleSave();
-      renderAll();
+      goTarget(state.activeWaveIndex,missing);
     }else if(state.activeWaveIndex < state.waves.length-1){
       moveTarget(1);
     }else{
@@ -1297,60 +1239,60 @@
     if(!w) return;
 
     openAlert("刪除波次", `確定刪除第 ${w.id} 波？刪除後可立即復原一次。`, () => {
-      lastDeleted = {wave:structuredCloneSafe(w), index};
+      const lastActive = currentWave();
+      lastDeleted = {wave:w,index,active:lastActive === w,target:state.activeTargetIndex};
       state.waves.splice(index,1);
       if(index < state.activeWaveIndex) state.activeWaveIndex--;
       state.activeWaveIndex = clamp(state.activeWaveIndex,0,Math.max(0,state.waves.length-1));
-      state.activeTargetIndex = 0;
-      commit();
-      showToast("已刪除波次", "復原", undoDelete, 5000);
+      if(w === lastActive) state.activeTargetIndex = 0;
+      if(commit()) showToast("已刪除波次", "復原", undoDelete, 5000);
     });
   }
 
   function undoDelete(){
     if(!lastDeleted) return;
-    if(state.waves.length && lastDeleted.index <= state.activeWaveIndex) state.activeWaveIndex++;
+    if(lastDeleted.active){
+      state.activeWaveIndex = lastDeleted.index;
+      state.activeTargetIndex = lastDeleted.target;
+    }else if(lastDeleted.index <= state.activeWaveIndex) state.activeWaveIndex++;
     state.waves.splice(lastDeleted.index,0,lastDeleted.wave);
     lastDeleted = null;
-    commit();
-    showToast("已復原");
+    state.view = "records";
+    if(commit()) showToast("已復原");
   }
 
   function renderSettingsFields(){
     els.globalReceivedInput.value = state.globalReceived || "";
     els.globalReceivedInput.dataset.valid = els.globalReceivedInput.value;
     els.targetCountInput.value = state.targetCount;
+    els.targetMinus.disabled = state.targetCount === 1;
+    els.targetPlus.disabled = state.targetCount === MAX_TARGETS;
     els.expectedGrid.innerHTML = state.expectedShots.map((v,i) => `
-      <div class="expected-item">
-        <label for="expected-${i}">靶 ${i+1}</label>
-        <input class="setting-input mono" id="expected-${i}" data-expected="${i}" type="text" inputmode="numeric" min="0" value="${num(v)}">
-      </div>`).join("");
-
-    $$("[data-expected]", els.expectedGrid).forEach(inp => inp.addEventListener("input", () => {
-      const i = parseInt(inp.dataset.expected);
-      state.expectedShots[i] = num(inp.value);
-      scheduleSave();
-      renderHero();
-    }));
+      <label class="expected-item ${v>=100000 ? "large" : ""}">
+        <span>靶 ${i+1}</span>
+        <input aria-label="靶 ${i+1} 預設送出發數" id="expected-${i}" data-expected="${i}" type="text" inputmode="numeric" enterkeyhint="done" value="${v}">
+      </label>`).join("");
   }
 
   function openSettings(){
+    els.toast.classList.remove("show");
+    $("#settingsFields").append($("#fieldGroup"));
     renderSettingsFields();
     els.sheetBackdrop.classList.add("open");
-    els.settingsSheet.scrollTop = 0;
-    els.closeSettings.focus({preventScroll:true});
+    $(".sheet-content").scrollTop = 0;
     $(".app").inert = true;
     els.settingsSheet.inert = false;
     els.settingsSheet.classList.add("open");
+    els.closeSettings.focus({preventScroll:true});
   }
 
   function closeSettings(){
     els.sheetBackdrop.classList.remove("open");
     $(".app").inert = false;
     els.settingsSheet.inert = true;
-    els.settingsBtn.focus();
     els.settingsSheet.classList.remove("open");
     renderAll();
+    els.settingsBtn.focus({preventScroll:true});
   }
 
   function changeTargetCount(delta){
@@ -1371,9 +1313,11 @@
       state.activeWaveIndex = 0;
       state.activeTargetIndex = 0;
       lastDeleted = null;
-      commit();
+      recordFilter = "all";
+      const saved = commit();
       closeSettings();
-      showToast("全部波次已清空");
+      $("#content").scrollTop = 0;
+      if(saved) showToast("全部波次已清空");
     });
   }
 
@@ -1416,12 +1360,13 @@
       const text = await file.text();
       const incoming = readState(JSON.parse(text));
       openAlert("匯入備份", `備份含 ${incoming.waves.length} 波，領取 ${incoming.globalReceived} 發。確定覆蓋目前資料？`, () => {
+        if(!persist(incoming,true)) return;
         state = incoming;
+        recordFilter = "all";
+        $("#content").scrollTop = 0;
         lastDeleted = null;
-        locked = false;
         closeSettings();
-        commit();
-        if(!dirty) showToast("備份已匯入");
+        showToast("備份已匯入");
       });
     }catch(err){
       console.error(err);
@@ -1432,9 +1377,11 @@
   }
 
   function openAlert(title, msg, onConfirm){
+    els.alertOk.classList.toggle("destructive",/刪除|重置|匯入/.test(title));
     els.alertTitle.textContent = title;
     els.alertMsg.textContent = msg;
     alertConfirm = onConfirm;
+    els.toast.classList.remove("show");
     $(".app").inert = els.settingsSheet.inert = true;
     els.alertWrap.inert = false;
     els.alertWrap.classList.add("open");
@@ -1462,8 +1409,8 @@
       const btn = document.createElement("button");
       btn.textContent = actionText;
       btn.addEventListener("click", () => {
-        actionFn();
         els.toast.classList.remove("show");
+        actionFn();
       });
       els.toast.appendChild(btn);
     }
@@ -1482,12 +1429,38 @@
       }
       input.dataset.valid = input.value;
     },true);
+    document.addEventListener("focusin",event => {
+      const input = event.target;
+      if(input.inputMode === "numeric") input.select();
+    });
     document.addEventListener("focusout", event => {
       const input = event.target;
-      if(input.inputMode === "numeric") input.value = String(num(input.value));
+      if(input.inputMode === "numeric") input.value = input.dataset.valid = String(num(input.value));
     });
     $$(".seg-btn").forEach(btn => btn.addEventListener("click", () => setView(btn.dataset.view)));
 
+    bindOperateEvents();
+    $("#startWave").addEventListener("click",addWave);
+    $("#restoreBackup").addEventListener("click",() => els.importFile.click());
+    els.expectedGrid.addEventListener("input",e => {
+      e.target.parentElement.classList.toggle("large",e.target.value.length>5);
+      state.expectedShots[Number(e.target.dataset.expected)] = num(e.target.value);
+      scheduleSave();
+      renderHero();
+    });
+    $("#applyAll").addEventListener("click",() => {
+      state.expectedShots.fill(state.expectedShots[0]);
+      renderSettingsFields();
+      scheduleSave();
+      renderHero();
+    });
+    $(".increments").addEventListener("click",e => {
+      const btn = e.target.closest("button");
+      if(!btn) return;
+      const next = btn.dataset.add ? state.globalReceived + Number(btn.dataset.add) : 0;
+      els.globalReceivedInput.value = next || "";
+      els.globalReceivedInput.dispatchEvent(new Event("input",{bubbles:true}));
+    });
     els.settingsBtn.addEventListener("click", openSettings);
     els.closeSettings.addEventListener("click", closeSettings);
     els.doneSettings.addEventListener("click", closeSettings);
@@ -1516,6 +1489,10 @@
     els.mainActionBtn.addEventListener("click", mainAction);
 
     document.addEventListener("keydown", e => {
+      if(e.key === "Enter" && e.target.tagName === "INPUT" && !e.isComposing){
+        e.target.blur();
+        return;
+      }
       if(e.key !== "Escape") return;
       if(!els.alertWrap.inert) closeAlert();
       else if(!els.settingsSheet.inert) closeSettings();
@@ -1538,8 +1515,6 @@
     loadState();
     bindGlobalEvents();
     renderAll();
-
-
   }
 
   init();

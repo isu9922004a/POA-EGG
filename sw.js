@@ -1,5 +1,5 @@
 const prefix = 'shooting-tracker-v2-pwa-';
-const cacheName = prefix + '2.2.0';
+const cacheName = prefix + '2.3.0';
 const files = ['./index.html', './manifest.json', './apple-touch-icon-180.png', './icon-192.png', './icon-512.png'];
 const urls = new Set(files.map(path => new URL(path, self.registration.scope).href));
 
